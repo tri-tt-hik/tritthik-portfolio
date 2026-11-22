@@ -1,48 +1,16 @@
-import { useRef } from 'react'
-import { useGSAP } from '@gsap/react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { IconSchool } from '@tabler/icons-react'
 import { education } from '../data/portfolioData'
-import './Education.css'
 
-gsap.registerPlugin(ScrollTrigger)
-
-function Education() {
-  const sectionRef = useRef(null)
-
-  useGSAP(() => {
-    gsap.from('.education-card', {
-      scrollTrigger: { trigger: sectionRef.current, start: 'top 72%' },
-      opacity: 0,
-      x: -42,
-      stagger: 0.14,
-      duration: 0.65,
-      ease: 'power3.out'
-    })
-  }, { scope: sectionRef })
-
+export default function Education() {
   return (
-    <section id="education" className="education section" ref={sectionRef}>
+    <section id="education" className="section education-section">
       <div className="section-inner">
-        <span className="section-label">Education</span>
-        <h2 className="section-title">Academic foundation</h2>
-        <div className="education-list">
-          {education.map(item => (
-            <article className="education-card panel" key={item.institution}>
-              <div>
-                <h3>{item.degree}</h3>
-                <p>{item.institution}</p>
-              </div>
-              <div className="education-meta">
-                <span>{item.year}</span>
-                <strong>{item.grade}</strong>
-              </div>
-            </article>
-          ))}
-        </div>
+        <div className="section-heading"><div><p className="section-label">Education</p><h2>Academic foundation.</h2></div><IconSchool className="education-symbol" size={54} stroke={1} aria-hidden="true" /></div>
+        <div className="education-list">{education.map((item, index) => <article className="education-entry" key={item.institution}>
+          <div className="education-top"><span className="institution-mark" aria-hidden="true">{index === 0 ? 'SSN' : 'PSBB'}</span><p className="entry-date">{item.year}</p></div>
+          <h3>{item.degree}</h3><p>{item.institution}</p><strong>{item.grade}</strong>
+        </article>)}</div>
       </div>
     </section>
   )
 }
-
-export default Education

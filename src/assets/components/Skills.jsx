@@ -1,84 +1,25 @@
-import { useRef } from 'react'
-import { useGSAP } from '@gsap/react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { IconCode, IconBrain, IconStack, IconWorld, IconPlugConnected, IconDatabase } from '@tabler/icons-react'
 import { skills } from '../data/portfolioData'
-import InteractiveSkillsCube from './InteractiveSkillsCube'
-import { MagicCard } from './magicui/MagicCard'
-import { Particles } from './magicui/Particles'
-import './Skills.css'
 
-gsap.registerPlugin(ScrollTrigger)
-
-const skillCategories = [
-  { label: 'Programming Languages', items: skills.languages, color: 'var(--teal)' },
-  { label: 'Machine Learning & AI', items: skills.aiml, color: '#a85038' },
-  { label: 'Frameworks & Libraries', items: skills.frameworks, color: 'var(--blue)' },
-  { label: 'Web Technologies', items: skills.web, color: '#bd8f35' },
-  { label: 'Big Data & Tools', items: skills.tools, color: '#6d4fb8' }
+const groups = [
+  { label: 'Programming languages', items: skills.languages, icon: IconCode },
+  { label: 'Machine learning & AI', items: skills.aiml, icon: IconBrain },
+  { label: 'Frameworks & libraries', items: skills.frameworks, icon: IconStack },
+  { label: 'Web technologies', items: skills.web, icon: IconWorld },
+  { label: 'Backend & integrations', items: skills.backend, icon: IconPlugConnected },
+  { label: 'Big data & tools', items: skills.tools, icon: IconDatabase }
 ]
 
-function Skills() {
-  const sectionRef = useRef(null)
-
-  useGSAP(() => {
-    gsap.from('.skill-group', {
-      scrollTrigger: { trigger: sectionRef.current, start: 'top 72%' },
-      opacity: 0,
-      y: 42,
-      stagger: 0.1,
-      duration: 0.7,
-      ease: 'power3.out'
-    })
-    gsap.from('.skill-pill', {
-      scrollTrigger: { trigger: '.skills-grid', start: 'top 68%' },
-      opacity: 0,
-      scale: 0.85,
-      stagger: 0.025,
-      duration: 0.34,
-      ease: 'back.out(1.5)'
-    })
-  }, { scope: sectionRef })
-
+export default function Skills() {
   return (
-    <section id="skills" className="skills-section section relative overflow-hidden" ref={sectionRef}>
-      <Particles 
-        className="absolute inset-0 z-0" 
-        quantity={300} 
-        ease={40} 
-        color="#ffffff" 
-        refresh 
-      />
-      <div className="section-inner skills-layout relative z-10">
-        <div className="skills-content">
-          <span className="section-label">Technical Skills</span>
-          <h2 className="section-title">Tools I work with</h2>
-          <div className="skills-grid">
-            {skillCategories.map(cat => (
-              <MagicCard
-                key={cat.label}
-                className="skill-group panel flex flex-col bg-surface/50 border-line/50 p-6"
-                gradientColor={cat.color}
-              >
-                <article>
-                  <h3>{cat.label}</h3>
-                  <div className="skill-pills">
-                    {cat.items.map(item => (
-                      <span className="skill-pill" key={item}>{item}</span>
-                    ))}
-                  </div>
-                </article>
-              </MagicCard>
-            ))}
-          </div>
-        </div>
-        
-        <div className="skills-interactive">
-          <InteractiveSkillsCube categories={skillCategories} />
-        </div>
+    <section id="skills" className="section skills-section">
+      <div className="section-inner">
+        <div className="section-heading"><div><p className="section-label">Technical skills</p><h2>Tools I work with.</h2></div><p>Across model development,<br />web interfaces, and backend systems.</p></div>
+        <div className="skills-grid">{groups.map(group => {
+          const Icon = group.icon
+          return <article className="skill-group" key={group.label}><div className="skill-heading"><Icon size={28} stroke={1.25} aria-hidden="true" /><h3>{group.label}</h3></div><ul className="skill-list">{group.items.map(item => <li key={item}>{item}</li>)}</ul></article>
+        })}</div>
       </div>
     </section>
   )
 }
-
-export default Skills

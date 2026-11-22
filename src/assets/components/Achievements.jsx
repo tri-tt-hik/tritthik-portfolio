@@ -1,53 +1,16 @@
-import { useRef } from 'react'
-import { useGSAP } from '@gsap/react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { IconTrophy, IconRollerSkating } from '@tabler/icons-react'
 import { achievements } from '../data/portfolioData'
-import GlareHover from './GlareHover'
-import './Achievements.css'
 
-gsap.registerPlugin(ScrollTrigger)
-
-function Achievements() {
-  const sectionRef = useRef(null)
-
-  useGSAP(() => {
-    gsap.from('.achievement-card-wrapper', {
-      scrollTrigger: { trigger: sectionRef.current, start: 'top 72%' },
-      opacity: 0,
-      y: 36,
-      scale: 0.96,
-      duration: 0.7,
-      ease: 'power3.out'
-    })
-  }, { scope: sectionRef })
-
+export default function Achievements() {
   return (
-    <section id="achievements" className="achievements section" ref={sectionRef}>
-      <div className="section-inner achievements-grid">
-        <div>
-          <span className="section-label">Achievement</span>
-          <h2 className="section-title">Competitive discipline</h2>
-        </div>
-        {achievements.map(item => (
-          <GlareHover 
-            key={item.title} 
-            className="achievement-card-wrapper panel" 
-            background="var(--paper)" 
-            borderColor="var(--line)" 
-            glareColor="#14b8a6" 
-            glareOpacity={0.2} 
-            style={{ padding: '0' }}
-          >
-            <article className="achievement-card">
-              <h3>{item.title}</h3>
-              <p>{item.desc}</p>
-            </article>
-          </GlareHover>
-        ))}
+    <section id="achievements" className="section achievements-section">
+      <div className="section-inner">
+        <div className="section-heading"><div><p className="section-label">Achievements</p><h2>Beyond the code.</h2></div><p>Research, competition,<br />and competitive discipline.</p></div>
+        <div className="achievements-grid">{achievements.map((item, index) => {
+          const Icon = index === 0 ? IconTrophy : IconRollerSkating
+          return <article key={item.title}><div className="achievement-emblem" aria-hidden="true"><Icon size={48} stroke={1.15} /></div><div><p className="achievement-kind">{index === 0 ? 'Research & ideas' : 'Sport & discipline'}</p><h3>{item.title}</h3><p>{item.desc}</p></div></article>
+        })}</div>
       </div>
     </section>
   )
 }
-
-export default Achievements

@@ -1,42 +1,6 @@
-"use client"
+import { useEffect, useRef, type ComponentPropsWithoutRef } from 'react'
 
-import React, {
-  useEffect,
-  useRef,
-  useState,
-  type ComponentPropsWithoutRef,
-} from "react"
-
-import { cn } from "../../../lib/utils"
-
-interface MousePosition {
-  x: number
-  y: number
-}
-
-function MousePosition(): MousePosition {
-  const [mousePosition, setMousePosition] = useState<MousePosition>({
-    x: 0,
-    y: 0,
-  })
-
-  useEffect(() => {
-    const handleMouseMove = (event: MouseEvent) => {
-      setMousePosition({ x: event.clientX, y: event.clientY })
-    }
-
-    window.addEventListener("mousemove", handleMouseMove)
-
-    return () => {
-      window.removeEventListener("mousemove", handleMouseMove)
-    }
-  }, [])
-
-  return mousePosition
-}
-
-interface ParticlesProps extends ComponentPropsWithoutRef<"div"> {
-  className?: string
+interface ParticlesProps extends ComponentPropsWithoutRef<'div'> {
   quantity?: number
   staticity?: number
   ease?: number
@@ -45,291 +9,154 @@ interface ParticlesProps extends ComponentPropsWithoutRef<"div"> {
   color?: string
   vx?: number
   vy?: number
+  paused?: boolean
+  interactionRadius?: number
+  repulsion?: number
 }
 
-function hexToRgb(hex: string): number[] {
-  hex = hex.replace("#", "")
-
-  if (hex.length === 3) {
-    hex = hex
-      .split("")
-      .map((char) => char + char)
-      .join("")
-  }
-
-  const hexInt = parseInt(hex, 16)
-  const red = (hexInt >> 16) & 255
-  const green = (hexInt >> 8) & 255
-  const blue = hexInt & 255
-  return [red, green, blue]
+type Star = {
+  x: number; y: number; radius: number; alpha: number; phase: number
+  speed: number; depth: number; offsetX: number; offsetY: number
 }
 
-type Circle = {
-  x: number
-  y: number
-  translateX: number
-  translateY: number
-  size: number
-  alpha: number
-  targetAlpha: number
-  dx: number
-  dy: number
-  magnetism: number
-}
-
-export const Particles: React.FC<ParticlesProps> = ({
-  className = "",
-  quantity = 100,
-  staticity = 50,
-  ease = 50,
-  size = 0.4,
-  refresh = false,
-  color = "#ffffff",
-  vx = 0,
-  vy = 0,
-  ...props
-}) => {
+export function Particles({
+  className = '', quantity = 240, staticity = 70, ease = 50, size = .4,
+  refresh = false, color = '#ffffff', vx = 0, vy = -.025, paused = false,
+  interactionRadius = 130, repulsion = 24, ...props
+}: ParticlesProps) {
+  const containerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const canvasContainerRef = useRef<HTMLDivElement>(null)
-  const context = useRef<CanvasRenderingContext2D | null>(null)
-  const circles = useRef<Circle[]>([])
-  const mousePosition = MousePosition()
-  const mouse = useRef<{ x: number; y: number }>({ x: 0, y: 0 })
-  const canvasSize = useRef<{ w: number; h: number }>({ w: 0, h: 0 })
-  const dpr = typeof window !== "undefined" ? window.devicePixelRatio : 1
-  const rafID = useRef<number | null>(null)
-  const resizeTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const initCanvasRef = useRef<() => void>(() => {})
-  const onMouseMoveRef = useRef<() => void>(() => {})
-  const animateRef = useRef<() => void>(() => {})
+  const pausedRef = useRef(paused)
+  const syncRef = useRef<() => void>(() => {})
 
   useEffect(() => {
-    if (canvasRef.current) {
-      context.current = canvasRef.current.getContext("2d")
-    }
-    initCanvasRef.current()
-    animateRef.current()
+    const container = containerRef.current
+    const canvas = canvasRef.current
+    const context = canvas?.getContext('2d')
+    if (!container || !canvas || !context) return
+    const surface = container.closest('section') || container
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const pointer = { x: 0, y: 0, inside: false }
+    let stars: Star[] = []
+    let width = 0, height = 0, frame = 0, resizeFrame = 0, previousTime = 0, elapsed = 0
+    let visible = false
+    let disposed = false
+    let reducedMotion = preference.matches
+    const rgb = color.replace('#', '')
+    const fullHex = rgb.length === 3 ? rgb.split('').map(char => char + char).join('') : rgb
+    const number = parseInt(fullHex, 16)
+    const channels = `${(number >> 16) & 255}, ${(number >> 8) & 255}, ${number & 255}`
 
-    const handleResize = () => {
-      if (resizeTimeout.current) {
-        clearTimeout(resizeTimeout.current)
-      }
-      resizeTimeout.current = setTimeout(() => {
-        initCanvasRef.current()
-      }, 200)
-    }
-
-    window.addEventListener("resize", handleResize)
-
-    return () => {
-      if (rafID.current != null) {
-        window.cancelAnimationFrame(rafID.current)
-      }
-      if (resizeTimeout.current) {
-        clearTimeout(resizeTimeout.current)
-      }
-      window.removeEventListener("resize", handleResize)
-    }
-  }, [color])
-
-  useEffect(() => {
-    onMouseMoveRef.current()
-  }, [mousePosition.x, mousePosition.y])
-
-  useEffect(() => {
-    initCanvasRef.current()
-  }, [refresh])
-
-  const initCanvas = () => {
-    resizeCanvas()
-    drawParticles()
-  }
-
-  const onMouseMove = () => {
-    if (canvasRef.current) {
-      const rect = canvasRef.current.getBoundingClientRect()
-      const { w, h } = canvasSize.current
-      const x = mousePosition.x - rect.left - w / 2
-      const y = mousePosition.y - rect.top - h / 2
-      const inside = x < w / 2 && x > -w / 2 && y < h / 2 && y > -h / 2
-      if (inside) {
-        mouse.current.x = x
-        mouse.current.y = y
-      }
-    }
-  }
-
-  const resizeCanvas = () => {
-    if (canvasContainerRef.current && canvasRef.current && context.current) {
-      canvasSize.current.w = canvasContainerRef.current.offsetWidth
-      canvasSize.current.h = canvasContainerRef.current.offsetHeight
-
-      canvasRef.current.width = canvasSize.current.w * dpr
-      canvasRef.current.height = canvasSize.current.h * dpr
-      canvasRef.current.style.width = `${canvasSize.current.w}px`
-      canvasRef.current.style.height = `${canvasSize.current.h}px`
-      context.current.scale(dpr, dpr)
-
-      // Clear existing particles and create new ones with exact quantity
-      circles.current = []
-      for (let i = 0; i < quantity; i++) {
-        const circle = circleParams()
-        drawCircle(circle)
-      }
-    }
-  }
-
-  const circleParams = (): Circle => {
-    const x = Math.floor(Math.random() * canvasSize.current.w)
-    const y = Math.floor(Math.random() * canvasSize.current.h)
-    const translateX = 0
-    const translateY = 0
-    const pSize = Math.floor(Math.random() * 2) + size
-    const alpha = 0
-    const targetAlpha = parseFloat((Math.random() * 0.6 + 0.1).toFixed(1))
-    const dx = (Math.random() - 0.5) * 0.1
-    const dy = (Math.random() - 0.5) * 0.1
-    const magnetism = 0.1 + Math.random() * 4
-    return {
-      x,
-      y,
-      translateX,
-      translateY,
-      size: pSize,
-      alpha,
-      targetAlpha,
-      dx,
-      dy,
-      magnetism,
-    }
-  }
-
-  const rgb = hexToRgb(color)
-
-  const drawCircle = (circle: Circle, update = false) => {
-    if (context.current) {
-      const { x, y, translateX, translateY, size, alpha } = circle
-      context.current.translate(translateX, translateY)
-      context.current.beginPath()
-      context.current.arc(x, y, size, 0, 2 * Math.PI)
-      context.current.fillStyle = `rgba(${rgb.join(", ")}, ${alpha})`
-      context.current.fill()
-      context.current.setTransform(dpr, 0, 0, dpr, 0, 0)
-
-      if (!update) {
-        circles.current.push(circle)
-      }
-    }
-  }
-
-  const clearContext = () => {
-    if (context.current) {
-      context.current.clearRect(
-        0,
-        0,
-        canvasSize.current.w,
-        canvasSize.current.h
-      )
-    }
-  }
-
-  const drawParticles = () => {
-    clearContext()
-    const particleCount = quantity
-    for (let i = 0; i < particleCount; i++) {
-      const circle = circleParams()
-      drawCircle(circle)
-    }
-  }
-
-  const remapValue = (
-    value: number,
-    start1: number,
-    end1: number,
-    start2: number,
-    end2: number
-  ): number => {
-    const remapped =
-      ((value - start1) * (end2 - start2)) / (end1 - start1) + start2
-    return remapped > 0 ? remapped : 0
-  }
-
-  const animate = () => {
-    clearContext()
-    circles.current.forEach((circle: Circle, i: number) => {
-      // Handle the alpha value
-      const edge = [
-        circle.x + circle.translateX - circle.size, // distance from left edge
-        canvasSize.current.w - circle.x - circle.translateX - circle.size, // distance from right edge
-        circle.y + circle.translateY - circle.size, // distance from top edge
-        canvasSize.current.h - circle.y - circle.translateY - circle.size, // distance from bottom edge
-      ]
-      const closestEdge = edge.reduce((a, b) => Math.min(a, b))
-      const remapClosestEdge = parseFloat(
-        remapValue(closestEdge, 0, 20, 0, 1).toFixed(2)
-      )
-      if (remapClosestEdge > 1) {
-        circle.alpha += 0.02
-        if (circle.alpha > circle.targetAlpha) {
-          circle.alpha = circle.targetAlpha
+    const paint = (time = 0, delta = 0) => {
+      context.clearRect(0, 0, width, height)
+      const animated = !pausedRef.current && !reducedMotion
+      for (const star of stars) {
+        if (animated) {
+          star.x = (star.x + (vx + star.speed) * delta + width) % width
+          star.y = (star.y + vy * star.depth * delta + height) % height
+          const parallax = Math.min(12, 700 / Math.max(staticity, 1)) * star.depth
+          let targetX = pointer.inside ? (pointer.x / width - .5) * parallax : 0
+          let targetY = pointer.inside ? (pointer.y / height - .5) * parallax : 0
+          if (pointer.inside) {
+            const dx = star.x - pointer.x, dy = star.y - pointer.y
+            const distance = Math.hypot(dx, dy)
+            if (distance > 0 && distance < interactionRadius) {
+              const distanceFalloff = 1 - distance / interactionRadius
+              const force = distanceFalloff * distanceFalloff * (3 - 2 * distanceFalloff) * repulsion * star.depth
+              targetX += dx / distance * force
+              targetY += dy / distance * force
+            }
+          }
+          const smoothing = 1 - Math.exp(-delta / Math.max(ease * .3, 1))
+          star.offsetX += (targetX - star.offsetX) * smoothing
+          star.offsetY += (targetY - star.offsetY) * smoothing
         }
-      } else {
-        circle.alpha = circle.targetAlpha * remapClosestEdge
+        const shimmer = .8 + Math.sin(time * .0005 * star.depth + star.phase) * .2
+        context.beginPath()
+        context.arc(star.x + star.offsetX, star.y + star.offsetY, star.radius, 0, Math.PI * 2)
+        context.fillStyle = `rgba(${channels}, ${star.alpha * shimmer})`
+        context.fill()
       }
-      circle.x += circle.dx + vx
-      circle.y += circle.dy + vy
-      circle.translateX +=
-        (mouse.current.x / (staticity / circle.magnetism) - circle.translateX) /
-        ease
-      circle.translateY +=
-        (mouse.current.y / (staticity / circle.magnetism) - circle.translateY) /
-        ease
+    }
 
-      // Local repel effect
-      const px = circle.x + circle.translateX - canvasSize.current.w / 2
-      const py = circle.y + circle.translateY - canvasSize.current.h / 2
-      const dxMouse = px - mouse.current.x
-      const dyMouse = py - mouse.current.y
-      const dist = Math.sqrt(dxMouse * dxMouse + dyMouse * dyMouse)
-      const repelRadius = 160
-      
-      if (dist < repelRadius && dist > 0) {
-        const force = (repelRadius - dist) / repelRadius
-        circle.translateX += (dxMouse / dist) * force * 8
-        circle.translateY += (dyMouse / dist) * force * 8
-      }
-
-      drawCircle(circle, true)
-
-      // circle gets out of the canvas
-      if (
-        circle.x < -circle.size ||
-        circle.x > canvasSize.current.w + circle.size ||
-        circle.y < -circle.size ||
-        circle.y > canvasSize.current.h + circle.size
-      ) {
-        // remove the circle from the array
-        circles.current.splice(i, 1)
-        // create a new circle
-        const newCircle = circleParams()
-        drawCircle(newCircle)
-      }
+    const tick = (time: number) => {
+      frame = 0
+      if (disposed) return
+      const delta = previousTime ? Math.min((time - previousTime) / 16.667, 2) : 1
+      previousTime = time
+      elapsed += delta * 16.667
+      paint(elapsed, delta)
+      frame = requestAnimationFrame(tick)
+    }
+    const sync = () => {
+      cancelAnimationFrame(frame)
+      frame = 0
+      previousTime = 0
+      if (!disposed && visible && !document.hidden && !pausedRef.current && !reducedMotion) frame = requestAnimationFrame(tick)
+      else paint(elapsed)
+    }
+    const resize = () => {
+      const bounds = container.getBoundingClientRect()
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const nextWidth = Math.max(1, bounds.width), nextHeight = Math.max(1, bounds.height)
+      if (width === nextWidth && height === nextHeight && canvas.width === Math.round(width * dpr) && canvas.height === Math.round(height * dpr)) return
+      width = nextWidth
+      height = nextHeight
+      canvas.width = Math.round(width * dpr)
+      canvas.height = Math.round(height * dpr)
+      context.setTransform(dpr, 0, 0, dpr, 0, 0)
+      const count = Math.max(40, Math.round(quantity * Math.min(1, width * height / 900000)))
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * width, y: Math.random() * height,
+        radius: size + Math.random() * (Math.random() > .96 ? 1.5 : .8),
+        alpha: .22 + Math.random() * .58, phase: Math.random() * Math.PI * 2,
+        speed: (Math.random() - .5) * .08, depth: .5 + Math.random() * 1.5,
+        offsetX: 0, offsetY: 0
+      }))
+      paint(elapsed)
+    }
+    const move = (event: PointerEvent) => {
+      const bounds = container.getBoundingClientRect()
+      pointer.x = event.clientX - bounds.left
+      pointer.y = event.clientY - bounds.top
+      pointer.inside = event.pointerType !== 'touch'
+    }
+    const leave = () => { pointer.inside = false }
+    const onPreference = () => { reducedMotion = preference.matches; sync() }
+    const resizeObserver = new ResizeObserver(() => {
+      cancelAnimationFrame(resizeFrame)
+      resizeFrame = requestAnimationFrame(resize)
     })
-    rafID.current = window.requestAnimationFrame(animateRef.current)
-  }
+    const intersection = new IntersectionObserver(entries => {
+      visible = entries[0].isIntersecting
+      sync()
+    })
+    resize()
+    resizeObserver.observe(container)
+    intersection.observe(container)
+    surface.addEventListener('pointermove', move as EventListener, { passive: true })
+    surface.addEventListener('pointerleave', leave)
+    preference.addEventListener('change', onPreference)
+    document.addEventListener('visibilitychange', sync)
+    syncRef.current = sync
+    return () => {
+      disposed = true
+      cancelAnimationFrame(frame)
+      cancelAnimationFrame(resizeFrame)
+      resizeObserver.disconnect()
+      intersection.disconnect()
+      surface.removeEventListener('pointermove', move as EventListener)
+      surface.removeEventListener('pointerleave', leave)
+      preference.removeEventListener('change', onPreference)
+      document.removeEventListener('visibilitychange', sync)
+      syncRef.current = () => {}
+    }
+  }, [quantity, staticity, ease, size, refresh, color, vx, vy, interactionRadius, repulsion])
 
-  initCanvasRef.current = initCanvas
-  onMouseMoveRef.current = onMouseMove
-  animateRef.current = animate
+  useEffect(() => {
+    pausedRef.current = paused
+    syncRef.current()
+  }, [paused])
 
-  return (
-    <div
-      className={cn("pointer-events-none", className)}
-      ref={canvasContainerRef}
-      aria-hidden="true"
-      {...props}
-    >
-      <canvas ref={canvasRef} className="block absolute top-0 left-0 w-full h-full" />
-    </div>
-  )
+  return <div ref={containerRef} className={`particle-field ${className}`} aria-hidden="true" {...props}><canvas ref={canvasRef} /></div>
 }

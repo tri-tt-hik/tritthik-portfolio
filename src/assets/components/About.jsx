@@ -1,55 +1,32 @@
-import { useRef } from 'react'
-import { useGSAP } from '@gsap/react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { IconBrain, IconEye, IconCode } from '@tabler/icons-react'
 import { focusAreas, personalInfo } from '../data/portfolioData'
-import './About.css'
+import DomainOrbit from './DomainOrbit'
 
-gsap.registerPlugin(ScrollTrigger)
+const icons = [IconBrain, IconEye, IconCode]
 
-function About() {
-  const sectionRef = useRef(null)
-
-  useGSAP(() => {
-    gsap.to('.about-orbit', {
-      rotate: 360,
-      duration: 18,
-      ease: 'none',
-      repeat: -1
-    })
-
-    gsap.from('.about-copy, .focus-card', {
-      scrollTrigger: { trigger: sectionRef.current, start: 'top 72%' },
-      opacity: 0,
-      y: 34,
-      stagger: 0.12,
-      duration: 0.7,
-      ease: 'power3.out'
-    })
-  }, { scope: sectionRef })
-
+export default function About() {
   return (
-    <section id="about" className="about section" ref={sectionRef}>
-      <div className="about-orbit" aria-hidden="true" />
-      <div className="section-inner about-grid">
-        <div>
-          <span className="section-label">About</span>
-          <h2 className="section-title">Engineering useful AI into clean web experiences.</h2>
-        </div>
-        <div className="about-copy">
-          <p className="section-copy">{personalInfo.summary}</p>
-          <div className="focus-grid">
-            {focusAreas.map(area => (
-              <article className="focus-card panel" key={area.title}>
-                <h3>{area.title}</h3>
-                <p>{area.desc}</p>
-              </article>
-            ))}
+    <section id="about" className="section about-section">
+      <div className="section-inner">
+        <div className="about-layout">
+          <div className="about-identity">
+            <p className="section-label">About me</p>
+            <h2>Engineering useful AI into clean web experiences.</h2>
+            <DomainOrbit />
           </div>
+          <div className="about-copy">
+            <p className="lead-copy">{personalInfo.summary}</p>
+            <p>{personalInfo.background}</p>
+            <p>{personalInfo.approach}</p>
+          </div>
+        </div>
+        <div className="focus-list">
+          {focusAreas.map((area, index) => {
+            const Icon = icons[index]
+            return <article key={area.title}><Icon className="focus-icon" size={30} stroke={1.3} aria-hidden="true" /><h3>{area.title}</h3><p>{area.desc}</p></article>
+          })}
         </div>
       </div>
     </section>
   )
 }
-
-export default About

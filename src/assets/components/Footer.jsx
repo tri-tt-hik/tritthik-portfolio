@@ -1,13 +1,7 @@
 import { personalInfo } from '../data/portfolioData'
-import './Footer.css'
 
-function Footer() {
+export default function Footer() {
   return (
-    <footer className="footer">
-      <span>{personalInfo.name}</span>
-      <span>AI / Full-Stack / Computer Vision</span>
-    </footer>
+    <footer className="site-footer"><div className="section-inner footer-inner"><span>{personalInfo.name}</span><span>AI / Full-Stack / Computer Vision</span><a href="#home">Back to top</a></div></footer>
   )
 }
-
-export default Footer

@@ -1,97 +1,63 @@
 import { useRef } from 'react'
 import { useGSAP } from '@gsap/react'
+import { useReducedMotion } from 'motion/react'
 import gsap from 'gsap'
 import { personalInfo } from '../data/portfolioData'
-import hoverBg from '../images/hover_bg.jpg'
 import FluidCodeReveal from './FluidCodeReveal/FluidCodeReveal'
 import { Particles } from './magicui/Particles'
-import { TypingAnimation } from './magicui/TypingAnimation'
-import ShinyText from './ShinyText'
-import './Hero.css'
+import codeImage from '../images/hover_bg.jpg'
 
-function Hero() {
+export default function Hero() {
   const sectionRef = useRef(null)
+  const reducedMotion = useReducedMotion()
 
   useGSAP(() => {
-    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
-
-    tl.from('.hero-kicker', { opacity: 0, y: 18, duration: 0.55 })
-      .from('.hero-name span', { opacity: 0, y: 90, rotateX: -55, stagger: 0.08, duration: 0.8 }, '-=0.2')
-      .from('.hero-role, .hero-copy, .hero-actions, .hero-metric', { opacity: 0, y: 28, stagger: 0.1, duration: 0.55 }, '-=0.35')
+    const media = gsap.matchMedia()
+    media.add('(prefers-reduced-motion: no-preference)', () => {
+      const entrance = gsap.timeline({ defaults: { ease: 'power3.out' } })
+      entrance.from('.hero-greeting', { opacity: 0, y: 12, duration: .65 }, .1)
+        .from('.hero-name-text', { yPercent: 110, duration: 1.15, stagger: .12, ease: 'power4.out' }, .18)
+        .from('.hero-role, .hero-copy, .hero-actions', { opacity: 0, y: 18, duration: .8, stagger: .1 }, .65)
+        .from('.hero-aside', { opacity: 0, y: 18, duration: 1 }, .5)
+        .from('.hero-footnote, .hero-reveal-note', { opacity: 0, duration: .8, stagger: .1 }, 1)
+    })
+    return () => media.revert()
   }, { scope: sectionRef })
 
   return (
-    <section
-      id="home"
-      className="hero section"
-      ref={sectionRef}
-    >
-      <FluidCodeReveal imageUrl={hoverBg} />
-      
-      <Particles 
-        className="absolute top-0 left-0 w-full h-full z-0" 
-        quantity={400} 
-        ease={40} 
-        staticity={10000}
-        color="#ffffff" 
-        refresh 
-      />
-
-      <div className="hero-inner section-inner relative z-10">
-        <div className="hero-content">
-          <span className="hero-kicker">
-            <TypingAnimation text="> _ AI / Computer Vision / Full-Stack" duration={50} />
-          </span>
-          <h1 className="hero-name" aria-label={personalInfo.name}>
-            <span style={{ whiteSpace: 'nowrap' }}>
-              {['A', 'S', 'Tritthik'].map((part, index) => (
-                <ShinyText 
-                  key={part} 
-                  text={part + (index < 2 ? '\u00A0' : '')}
-                  speed={3}
-                  color="var(--ink)"
-                  shineColor="var(--clay)"
-                  spread={100}
-                  yoyo={true}
-                  pauseOnHover={true}
-                />
-              ))}
-            </span>
-            {' '}
-            <ShinyText 
-              text="Thilagar"
-              speed={3}
-              color="var(--ink)"
-              shineColor="var(--clay)"
-              spread={100}
-              yoyo={true}
-              pauseOnHover={true}
-            />
+    <section id="home" className="hero section" ref={sectionRef}>
+      <Particles className="hero-stars" quantity={350} color="#e8e1ce" staticity={100} ease={65} interactionRadius={280} repulsion={100} />
+      <FluidCodeReveal imageUrl={codeImage} />
+      <div className="hero-legibility" aria-hidden="true" />
+      <div className="section-inner hero-layout">
+        <div className="hero-intro">
+          <p className="hero-greeting">Hello, I’m Tritthik.</p>
+          <h1 aria-label={personalInfo.name}>
+            <span className="hero-name-line"><span className="hero-name-text">A S Tritthik</span></span>
+            <span className="hero-name-line"><span className="hero-name-text">Thilagar<span className="name-period">.</span></span></span>
           </h1>
           <p className="hero-role">{personalInfo.role}</p>
           <p className="hero-copy">{personalInfo.tagline}</p>
-          <div className="hero-actions button-row">
-            <a className="btn-secondary" href="#projects">View Projects</a>
-            <a className="btn-secondary" href={`mailto:${personalInfo.email}`}>Contact Me</a>
-          </div>
-          <div className="hero-metrics" aria-label="Resume highlights">
-            <div className="hero-metric">
-              <strong>8.45</strong>
-              <span>CGPA</span>
-            </div>
-            <div className="hero-metric">
-              <strong>3</strong>
-              <span>Applied AI Projects</span>
-            </div>
-            <div className="hero-metric">
-              <strong>2026</strong>
-              <span>ICCIDS Web Team</span>
-            </div>
+          <div className="button-row hero-actions">
+            <a className="button button-primary" href="#projects">Explore my work</a>
+            <a className="button" href={personalInfo.resume} target="_blank" rel="noreferrer">View résumé <span className="file-type">PDF</span></a>
+            <a className="text-link" href={`mailto:${personalInfo.email}`}>Contact me</a>
           </div>
         </div>
+        <aside className="hero-aside" aria-label="A little about me">
+          <figure className="portrait"><img src="/tritthik.jpg" alt="Tritthik Thilagar" width="1420" height="1906" fetchPriority="high" /><figcaption>Chennai, Tamil Nadu</figcaption></figure>
+          <p>Studying computer science.<br />Building things that people can use.</p>
+        </aside>
+      </div>
+      {!reducedMotion && <div className="section-inner hero-reveal-note">
+        <p className="reveal-hint"><span className="pointer-hint">Move your cursor to reveal the code.</span><span className="touch-hint">Touch the background to reveal the code.</span></p>
+      </div>}
+      <div className="section-inner hero-footnote" aria-label="Résumé highlights">
+        <span>Integrated M.Tech CSE <strong>SSN College of Engineering</strong></span>
+        <span><strong>8.43</strong> CGPA</span>
+        <span><strong>3</strong> independent AI projects + internship work</span>
+        <span><strong>2026</strong> ICCIDS web team</span>
       </div>
     </section>
   )
 }
-
-export default Hero

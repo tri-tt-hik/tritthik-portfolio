@@ -1,89 +1,30 @@
-import { useRef, useState } from 'react'
-import { useGSAP } from '@gsap/react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { AnimatePresence, motion } from 'motion/react'
+import { IconBuildingHospital, IconWorld } from '@tabler/icons-react'
 import { experience } from '../data/portfolioData'
-import './Experience.css'
 
-gsap.registerPlugin(ScrollTrigger)
-
-function Experience() {
-  const sectionRef = useRef(null)
-  const [expandedIndex, setExpandedIndex] = useState(null)
-
-  const toggleExpand = (index) => {
-    setExpandedIndex(expandedIndex === index ? null : index)
-  }
-
-  useGSAP(() => {
-    gsap.from('.experience-marker', {
-      scrollTrigger: { trigger: sectionRef.current, start: 'top 68%' },
-      scaleY: 0,
-      transformOrigin: 'top',
-      duration: 0.9,
-      ease: 'power3.out'
-    })
-
-    gsap.from('.experience-card', {
-      scrollTrigger: { trigger: sectionRef.current, start: 'top 70%' },
-      opacity: 0,
-      y: 38,
-      rotateX: -10,
-      duration: 0.7,
-      ease: 'power3.out'
-    })
-  }, { scope: sectionRef })
-
+export default function Experience() {
   return (
-    <section id="experience" className="experience section" ref={sectionRef}>
-      <div className="section-inner experience-grid">
-        <div>
-          <span className="section-label">Experience</span>
-          <h2 className="section-title">Professional Experience</h2>
-      </div>
-      <div className="experience-stack">
-          <span className="experience-marker" aria-hidden="true" />
-          {experience.map((item, index) => (
-            <article className="experience-card panel" key={`${item.company}-${item.year}`}>
-              <button 
-                className={`experience-dot ${expandedIndex === index ? 'expanded' : ''}`}
-                onClick={() => toggleExpand(index)}
-                aria-label="Toggle details"
-              />
-              <span>{item.year}</span>
-              <h3>{item.role}</h3>
-              <h4>{item.company}</h4>
-              <p>{item.desc}</p>
-
-              <AnimatePresence>
-                {expandedIndex === index && item.details && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0, marginTop: 0 }}
-                    animate={{ opacity: 1, height: 'auto', marginTop: 10 }}
-                    exit={{ opacity: 0, height: 0, marginTop: 0 }}
-                    transition={{ duration: 0.3, ease: 'easeInOut' }}
-                    style={{ overflow: 'hidden' }}
-                  >
-                    <ul className="experience-details">
-                      {item.details.map((detail, i) => (
-                        <li key={i}>{detail}</li>
-                      ))}
-                    </ul>
-                    {item.github && (
-                      <a href={item.github} className="experience-github" target="_blank" rel="noreferrer">
-                        GitHub repo
-                      </a>
-                    )}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </article>
-          ))}
+    <section id="experience" className="section experience-section">
+      <div className="section-inner">
+        <div className="section-heading"><div><p className="section-label">Experience</p><h2>Building for real workflows.</h2></div><p>Clinical teams, business operations,<br />and an international academic audience.</p></div>
+        <div className="experience-list">
+          {experience.map((item, index) => {
+            const Icon = index === 0 ? IconBuildingHospital : IconWorld
+            return (
+              <article className="experience-entry" key={item.company}>
+                <div className="experience-date"><Icon size={32} stroke={1.25} aria-hidden="true" /><p>{item.year}</p><span>{index === 0 ? 'Hospital operations' : 'Academic web'}</span></div>
+                <div className="experience-body">
+                  <h3>{item.role}</h3><p className="experience-company">{item.company}</p><p>{item.desc}</p>
+                  <details className="experience-details" open>
+                    <summary>Responsibilities and contributions</summary>
+                    <ul>{item.details.map(detail => <li key={detail}>{detail}</li>)}</ul>
+                    {item.github && <a className="text-link" href={item.github} target="_blank" rel="noreferrer">View internship repository</a>}
+                  </details>
+                </div>
+              </article>
+            )
+          })}
         </div>
       </div>
     </section>
   )
 }
-
-export default Experience

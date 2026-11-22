@@ -1,71 +1,48 @@
-import { useRef } from 'react'
-import { useGSAP } from '@gsap/react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { projects } from '../data/portfolioData'
-import { MagicCard } from './magicui/MagicCard'
-import './Projects.css'
+import { useReducedMotion } from 'motion/react'
+import { detailedProjects } from '../data/projectDetails'
+import ProjectWorkflow from './ProjectWorkflow'
 
-gsap.registerPlugin(ScrollTrigger)
-
-function Projects() {
-  const sectionRef = useRef(null)
-
-  const handlePointerMove = event => {
-    const card = event.currentTarget
-    const rect = card.getBoundingClientRect()
-    card.style.setProperty('--cursor-x', `${event.clientX - rect.left}px`)
-    card.style.setProperty('--cursor-y', `${event.clientY - rect.top}px`)
+export default function Projects() {
+  const reducedMotion = useReducedMotion()
+  const tilt = event => {
+    if (event.pointerType !== 'mouse' || reducedMotion) return
+    const bounds = event.currentTarget.getBoundingClientRect()
+    event.currentTarget.style.setProperty('--tilt-x', `${(event.clientY - bounds.top - bounds.height / 2) / bounds.height * -5}deg`)
+    event.currentTarget.style.setProperty('--tilt-y', `${(event.clientX - bounds.left - bounds.width / 2) / bounds.width * 5}deg`)
   }
-
-  useGSAP(() => {
-    gsap.from('.project-wrapper', {
-      scrollTrigger: { trigger: sectionRef.current, start: 'top 68%' },
-      opacity: 0,
-      y: 58,
-      stagger: 0.16,
-      duration: 0.75,
-      ease: 'power3.out'
-    })
-  }, { scope: sectionRef })
-
+  const resetTilt = event => {
+    event.currentTarget.style.setProperty('--tilt-x', '0deg')
+    event.currentTarget.style.setProperty('--tilt-y', '0deg')
+  }
   return (
-    <section id="projects" className="projects-section section" ref={sectionRef}>
+    <section id="projects" className="section projects-section">
       <div className="section-inner">
-        <span className="section-label">Projects</span>
-        <h2 className="section-title">Applied AI and full-stack builds</h2>
+        <div className="section-heading">
+          <div><p className="section-label">Projects</p><h2>From models to working software.</h2></div>
+          <p>Applied AI and full-stack builds.<br />The problems, the pipelines, and what I built.</p>
+        </div>
         <div className="projects-grid">
-          {projects.map((project, index) => (
-            <div key={project.title} className="project-wrapper">
-              <MagicCard
-                className={`project-card project-card-${index + 1} flex flex-col bg-surface/50 border-line/50 p-6 h-full`}
-                gradientColor="var(--teal-soft)"
-              >
-                <article onPointerMove={handlePointerMove} className="flex flex-col h-full">
-                  <div className="card-number">{String(index + 1).padStart(2, '0')}</div>
-                  <h3 className="card-title">{project.title}</h3>
-                  <p className="card-desc">{project.desc}</p>
-                  <ul className="project-highlights">
-                    {project.highlights.map(point => (
-                      <li key={point}>{point}</li>
-                    ))}
-                  </ul>
-                  <div className="card-tech mb-4">
-                    {project.tech.map(tech => (
-                      <span key={tech} className="tech-tag">{tech}</span>
-                    ))}
-                  </div>
-                  <a href={project.github} className="card-link mt-auto" target="_blank" rel="noreferrer">
-                    View on GitHub
-                  </a>
-                </article>
-              </MagicCard>
-            </div>
+          {detailedProjects.map(project => (
+            <article className={`project-card project-${project.slug}`} key={project.slug}>
+              <a className="project-cover-link" href={`#/projects/${project.slug}`} aria-label={`Read about ${project.shortTitle}`} tabIndex={-1} onPointerMove={tilt} onPointerLeave={resetTilt}>
+                <ProjectWorkflow project={project} compact />
+              </a>
+              <div className="project-card-body">
+                <p className="project-category">{project.category}</p>
+                <h3><a href={`#/projects/${project.slug}`}>{project.shortTitle}</a></h3>
+                <p className="project-summary">{project.summary}</p>
+                <ul className="tech-list" aria-label={`${project.shortTitle} technologies`}>
+                  {project.tech.map(tech => <li key={tech}>{tech}</li>)}
+                </ul>
+                <div className="project-card-links">
+                  <a className="text-link" href={`#/projects/${project.slug}`}>View project details</a>
+                  <a className="repo-link" href={project.github} target="_blank" rel="noreferrer" aria-label={`${project.shortTitle} on GitHub`}>GitHub</a>
+                </div>
+              </div>
+            </article>
           ))}
         </div>
       </div>
     </section>
   )
 }
-
-export default Projects

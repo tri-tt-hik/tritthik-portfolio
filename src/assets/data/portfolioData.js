@@ -10,7 +10,10 @@ export const personalInfo = {
   tagline:
     "I build intelligent web systems that connect machine learning, computer vision, and full-stack engineering into usable products.",
   summary:
-    "Computer Science student at SSN College of Engineering with hands-on work across GANs, deepfake detection, real-time computer vision, Django backends, React dashboards, and data tools."
+    "Computer Science student at SSN College of Engineering with hands-on work across GANs, deepfake detection, real-time computer vision, Django backends, React dashboards, and data tools.",
+  background: "I build internal business applications that connect the people using them with the systems behind them. My experience spans front-end interfaces, back-end services, and API integrations, including ERP and payment workflows.",
+  approach: "I enjoy translating requirements from non-technical users into working software. In my hospital assistance internship, that meant connecting clinical review, prescriptions, invoice generation, and financial auditing within a shared workflow.",
+  resume: "/Tritthik_Resume.pdf"
 }
 
 export const education = [
@@ -18,7 +21,7 @@ export const education = [
     degree: "Integrated M.Tech in Computer Science and Engineering",
     institution: "Sri Sivasubramaniya Nadar College of Engineering",
     year: "2023 - Present",
-    grade: "CGPA: 8.45"
+    grade: "CGPA: 8.43"
   },
   {
     degree: "Higher Secondary Education (Class XII)",
@@ -57,7 +60,8 @@ export const skills = {
   languages: ["Python", "Java", "C", "SQL", "JavaScript"],
   aiml: ["Machine Learning", "Deep Learning", "GANs", "Computer Vision", "NLP"],
   frameworks: ["PyTorch", "TensorFlow", "TensorFlow Lite", "OpenCV", "YOLO", "spaCy"],
-  web: ["HTML", "CSS", "React", "Django"],
+  web: ["HTML", "CSS", "React", "ReactFlow", "Django"],
+  backend: ["Django", "REST API Design & Integration", "System/ERP Integration"],
   tools: ["Apache Kafka", "Apache Spark", "MySQL", "Git", "NumPy", "yt-dlp"]
 }
 
