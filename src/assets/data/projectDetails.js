@@ -3,31 +3,38 @@ import { projects } from './portfolioData.js'
 const details = [
   {
     slug: 'medical-document-workflows',
-    shortTitle: 'Medical document workflows',
+    shortTitle: 'MedAudit AI',
     category: 'Applied AI / Internship',
-    role: 'Workflow interface & API integration',
+    role: 'Hospital workflows, document processing & API integration',
     context: 'DriveThruData LLP · May–July 2026',
-    summary: 'A visual workspace for composing AI document pipelines and connecting them to hospital operations.',
-    question: 'How can a hospital team configure document processing without asking an engineer to rebuild the pipeline?',
+    summary: 'A hospital workspace that connects report intake, AI-assisted clinical review, and ERPNext billing and insurance.',
+    previewContext: 'The same report passes through several teams. Reception registers and routes it, the assigned doctor reviews the source findings, and reception and insurance handle the bill. I also built a drag-and-drop ReactFlow editor for configuring document pipelines.',
+    question: 'How does a patient report move from reception to clinical review, billing, and insurance?',
     overview: [
-      'This internship project focused on a visual, node-based platform for configuring AI-driven medical document processing. The interface lets users compose a pipeline across ingestion, analysis, and reporting stages.',
-      'The platform connected to a wider hospital assistance workflow: doctors could review patient records, compare findings with historical reports, and capture prescriptions and comments. Structured information could then move into billing and ERP processes.'
+      'MedAudit AI gives reception, doctors, and insurance staff their own work queues. Reception registers or matches a patient, creates a visit, uploads the report, and routes it to an available doctor by specialty. Returning visits stay linked by a persistent patient registration ID.',
+      'Doctors can check AI-prepared summaries against the extracted findings and original PDF, compare prior visits, correct results, and record remarks and bill items. Once reviewed, reception handles cash collection or submits a claim. Insurance records its decision, and any remaining patient balance returns to reception.'
     ],
     workflow: [
-      { title: 'Ingest', text: 'Medical documents' },
-      { title: 'Compose', text: 'ReactFlow pipeline' },
-      { title: 'Analyze', text: 'AI inference APIs' },
-      { title: 'Connect', text: 'Reports, ERP & billing' }
+      { title: 'Register', text: 'Patient intake & assignment' },
+      { title: 'Extract', text: 'PDF text, OCR & findings' },
+      { title: 'Review', text: 'Source pages & prior visits' },
+      { title: 'Settle', text: 'Billing, cash or insurance' }
     ],
     implementation: [
-      { title: 'Visual pipeline composition', text: 'Used ReactFlow to implement a drag-and-drop directed acyclic graph (DAG). Processing stages could be connected as modular nodes rather than configured through code.' },
-      { title: 'Front end to inference services', text: 'Connected the workflow engine to backend REST APIs, linking the React interface with AI inference services and downstream enterprise systems.' },
-      { title: 'Clinical and financial workflows', text: 'Contributed to prescription and doctor-comment capture, automated invoice generation, ERP integration, insurance and self-pay payment paths, and billing audit support.' }
+      { title: 'Three staff workspaces', text: 'Built reception, doctor, and insurance workflows backed by staff sessions, assignment-scoped review, and queues that reflect each team’s next action.' },
+      { title: 'Reviewable document extraction', text: 'Used native text for digital PDFs and OCR for scans. Preserved page references, added targeted recovery for failed pages, and blocked clinical approval until source extraction was complete.' },
+      { title: 'ERPNext and insurance handoffs', text: 'Connected reviewed bill items to ERPNext records, tracked cash and insurance payments, and added support for partial claim approval, outstanding balances, and retryable ERP synchronization.' },
+      { title: 'Drag-and-drop workflow builder', text: 'Also built a separate node-based ReactFlow application. Users connect ingestion, AI analysis, and reporting nodes into a directed acyclic graph, so they can configure a document pipeline visually.' }
     ],
-    outcome: 'A configurable workflow interface connecting document processing stages with backend AI services and hospital operations.',
+    outcome: 'A working prototype that keeps document review, staff handoffs, insurance decisions, and payment state linked to one patient visit.',
+    screenshots: [
+      { src: '/projects/medaudit/reception-queue.jpg', caption: 'Reception visit queue', alt: 'MedAudit AI reception workspace with synthetic visits, doctor assignments, next actions, and patient balances.' },
+      { src: '/projects/medaudit/doctor-review.jpg', caption: 'Doctor report review', alt: 'MedAudit AI doctor workspace showing an assigned report, source coverage, and extracted findings.' },
+      { src: '/projects/medaudit/insurance-assessment.jpg', caption: 'Insurance claim assessment', alt: 'MedAudit AI insurance workspace showing the claim status, bill total, and patient balance for a synthetic visit.' }
+    ],
     additionalHighlights: [
-      'Supported comparison of current clinical findings against automatically retrieved historical reports.',
-      'Enabled financial teams to audit billing documents and surface financial insights through the platform.'
+      'Made the original PDF, extracted results, AI draft, and patient history available from the assigned doctor’s review workspace.',
+      'Kept local review, claim, and payment state intact when ERPNext synchronization needed a retry.'
     ]
   },
   {
@@ -37,6 +44,7 @@ const details = [
     role: 'Model training & image transformation',
     context: 'Independent AI project',
     summary: 'Exploring visual domain transfer by transforming real-world photographs into Monet-style paintings.',
+    previewContext: 'This was a generative vision experiment in learning the relationship between two image domains. The aim was to change the color, texture, and brushwork of photographs while preserving enough of the original scene to recognize it.',
     question: 'How can a model learn the visual language of a painting and apply it to a photograph?',
     overview: [
       'Designed and trained a Generative Adversarial Network to transform real-world images into Monet-style paintings. The work explored image-to-style generation and visual domain transfer.',
@@ -63,6 +71,7 @@ const details = [
     role: 'Video pipeline, inference & results interface',
     context: 'Independent AI project',
     summary: 'An end-to-end detection pipeline for uploaded videos and live YouTube streams.',
+    previewContext: 'Uploaded clips and live streams pose different challenges. The system ingests both and reports predictions by video segment, so a viewer can see where model confidence changes as the video progresses.',
     question: 'How do you connect live video, model inference, and readable results in a single web application?',
     overview: [
       'Developed a real-time deepfake detection system for uploaded videos and live YouTube streams. A quantized deep learning model supports the inference pipeline, with a Django backend connecting video processing to the web interface.',
@@ -90,6 +99,7 @@ const details = [
     role: 'Detection integration & dashboard development',
     context: 'Independent AI project',
     summary: 'Vehicle maintenance monitoring, live obstacle detection, and spoken alerts in one dashboard.',
+    previewContext: 'Drivers need information on two timescales. Detection and spoken alerts give immediate feedback on video footage. The maintenance view brings vehicle condition and service history together for longer-term decisions.',
     question: 'How can a single interface bring together what is happening on the road and what a vehicle needs next?',
     overview: [
       'Developed a unified dashboard for vehicle health and maintenance monitoring alongside video-based driver assistance. The system combines a Django backend with a React front end.',

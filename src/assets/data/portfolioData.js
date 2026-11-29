@@ -36,7 +36,7 @@ export const experience = [
     role: "AI Software Engineer Trainee Intern",
     company: "DriveThruData LLP, Chennai",
     year: "May 2026 – Jul 2026",
-    desc: "AI-powered hospital assistance system and workflow automation.",
+    desc: "Worked on MedAudit AI, a hospital document review, billing, and insurance workflow.",
     details: [
       "Contributed to an AI-powered hospital assistance system that let doctors review patient medical records, view AI-generated insights, and compare current findings against automatically retrieved historical reports.",
       "Built workflow support for capturing prescriptions and doctor comments, feeding structured data downstream into automated invoice generation for the management team.",
@@ -82,13 +82,13 @@ export const focusAreas = [
 
 export const projects = [
   {
-    title: "AI-Powered Medical Document Processing Workflow Platform (Internship)",
-    desc: "Built a visual, node-based workflow platform for configuring AI-driven medical document processing pipelines without engineering support.",
+    title: "MedAudit AI — Hospital Document Intelligence",
+    desc: "Built a hospital workflow that carries incoming reports from reception through clinician review, ERPNext billing, and insurance settlement.",
     highlights: [
-      "Implemented a drag-and-drop DAG workflow model using ReactFlow for modular pipeline composition across ingestion, analysis, and reporting stages.",
-      "Connected the workflow engine to backend REST APIs to link AI inference services with downstream ERP and billing systems."
+      "Established patient registration IDs and visit history so clinicians can compare reports for the same patient.",
+      "Built a separate drag-and-drop ReactFlow editor for composing document ingestion, analysis, and reporting pipelines."
     ],
-    tech: ["React", "ReactFlow", "Python", "REST APIs", "JavaScript"],
+    tech: ["React", "FastAPI", "SQLite", "ERPNext", "PyMuPDF", "EasyOCR", "ReactFlow"],
     github: "https://github.com/tri-tt-hik/DriveThru_Internship_Work"
   },
   {

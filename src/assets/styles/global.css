@@ -44,7 +44,7 @@
   --nav-muted: #bac4d2;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 110px; }
+html { --nav-offset: 110px; scroll-behavior: smooth; scroll-padding-top: var(--nav-offset); }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.65 var(--font); -webkit-font-smoothing: antialiased; }
 button, input, a { -webkit-tap-highlight-color: transparent; }
 button, a { font: inherit; }
@@ -271,7 +271,7 @@ main:focus { outline: none; }
   .project-detail-layout { gap: 40px; grid-template-columns: minmax(0, 1fr) 230px; }
 }
 @media (max-width: 640px) {
-  html { scroll-padding-top: 90px; }
+  html { --nav-offset: 90px; }
   .section { padding: 60px 22px; }
   .header-inner { min-height: 72px; padding-inline: 22px; }
   .wordmark { font-size: 1.6rem; }

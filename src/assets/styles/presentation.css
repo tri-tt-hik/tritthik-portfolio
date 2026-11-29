@@ -75,6 +75,14 @@ h2 { font-size: clamp(2.35rem, 4.2vw, 4.15rem); line-height: 1.06; }
 .tech-list li { font-size: .9375rem; padding: 4px 10px; }
 .project-card-links { margin-top: 25px; padding-top: 22px; }
 .repo-link { font-size: 1rem; }
+.project-context-preview { margin-top: 22px; border-top: 1px solid var(--raised-line); padding-top: 15px; }
+.project-context-preview h4 { margin: 0 0 6px; color: var(--accent); font-size: .9375rem; font-weight: 600; }
+.project-context-preview p { color: var(--muted); max-width: 95ch; font-size: clamp(1rem, 1.3vw, 1.125rem); line-height: 1.6; }
+.project-screenshot-cover, .project-screenshot-gallery figure { margin: 0; overflow: hidden; border: 1px solid var(--raised-line); border-radius: 8px; background: var(--raised-panel); }
+.project-screenshot-cover img, .project-screenshot-gallery img { display: block; width: 100%; height: auto; }
+.project-screenshot-cover figcaption, .project-screenshot-gallery figcaption { padding: 6px 12px; color: var(--muted); font-size: .875rem; }
+.project-screenshot-gallery { display: grid; gap: 16px; margin-top: 20px; }
+.project-screenshot-gallery a { display: block; }
 
 /* Dates form a real timeline; contributions have a clear, raised surface. */
 .experience-section { background: linear-gradient(115deg, var(--experience-band), var(--section-wash)); border-block: 1px solid var(--raised-line); }

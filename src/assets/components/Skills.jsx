@@ -10,9 +10,9 @@ const groups = [
   { label: 'Big data & tools', items: skills.tools, icon: IconDatabase }
 ]
 
-export default function Skills() {
+export default function Skills({ id = 'skills' }) {
   return (
-    <section id="skills" className="section skills-section">
+    <section id={id} className="section skills-section">
       <div className="section-inner">
         <div className="section-heading"><div><p className="section-label">Technical skills</p><h2>Tools I work with.</h2></div><p>Across model development,<br />web interfaces, and backend systems.</p></div>
         <div className="skills-grid">{groups.map(group => {

@@ -1,9 +1,9 @@
 import { IconTrophy, IconRollerSkating } from '@tabler/icons-react'
 import { achievements } from '../data/portfolioData'
 
-export default function Achievements() {
+export default function Achievements({ id = 'achievements' }) {
   return (
-    <section id="achievements" className="section achievements-section">
+    <section id={id} className="section achievements-section">
       <div className="section-inner">
         <div className="section-heading"><div><p className="section-label">Achievements</p><h2>Beyond the code.</h2></div><p>Research, competition,<br />and competitive discipline.</p></div>
         <div className="achievements-grid">{achievements.map((item, index) => {

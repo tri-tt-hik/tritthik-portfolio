@@ -7,13 +7,13 @@ const links = [
   ['Skills', '#skills'], ['Education', '#education'], ['Achievements', '#achievements'], ['Contact', '#contact']
 ]
 
-export default function Navbar({ isDetail }) {
+export default function Navbar({ isDetail, activeFlight }) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState('#home')
   const [hovered, setHovered] = useState(null)
   const menuButton = useRef(null)
   const reducedMotion = useReducedMotion()
-  const selected = isDetail ? '#projects' : active
+  const selected = isDetail ? '#projects' : activeFlight || active
 
   useEffect(() => {
     if (isDetail) return

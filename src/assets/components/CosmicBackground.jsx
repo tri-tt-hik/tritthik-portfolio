@@ -1,6 +1,7 @@
 import aurora from '../aurora.svg'
+import GalacticBand from './GalacticBand'
 
-export default function CosmicBackground() {
+export default function CosmicBackground({ flightRef }) {
   return (
     <div className="cosmic-background" aria-hidden="true">
       <div className="cosmic-nebula" />
@@ -10,6 +11,7 @@ export default function CosmicBackground() {
         <div className="aurora-curtain aurora-curtain-near"><img src={aurora} alt="" decoding="async" /></div>
       </div>
       <div className="cosmic-stars" />
+      {flightRef && <GalacticBand flightRef={flightRef} />}
     </div>
   )
 }

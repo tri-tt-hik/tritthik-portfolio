@@ -4,9 +4,9 @@ import DomainOrbit from './DomainOrbit'
 
 const icons = [IconBrain, IconEye, IconCode]
 
-export default function About() {
+export default function About({ id = 'about' }) {
   return (
-    <section id="about" className="section about-section">
+    <section id={id} className="section about-section">
       <div className="section-inner">
         <div className="about-layout">
           <div className="about-identity">

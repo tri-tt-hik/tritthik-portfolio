@@ -1,8 +1,8 @@
 import { personalInfo } from '../data/portfolioData'
 
-export default function Contact() {
+export default function Contact({ id = 'contact' }) {
   return (
-    <section id="contact" className="section contact-section">
+    <section id={id} className="section contact-section">
       <div className="section-inner contact-layout">
         <div><p className="section-label">Contact</p><h2>Let us build<br />something practical.</h2><p className="contact-copy">Based in {personalInfo.location}. Open to AI, computer vision, full-stack, and conference or product web work.</p><a className="contact-email" href={`mailto:${personalInfo.email}`}>{personalInfo.email}</a></div>
         <div className="contact-aside">

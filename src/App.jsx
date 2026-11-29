@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import './assets/styles/global.css'
 import './assets/styles/presentation.css'
 import Navbar from './assets/components/Navbar'
@@ -14,6 +14,7 @@ import Contact from './assets/components/Contact'
 import Footer from './assets/components/Footer'
 import { detailedProjects } from './assets/data/projectDetails'
 import CosmicBackground from './assets/components/CosmicBackground'
+import PortfolioFlight from './assets/components/PortfolioFlight'
 
 const subscribe = callback => {
   window.addEventListener('hashchange', callback)
@@ -21,7 +22,23 @@ const subscribe = callback => {
 }
 const getHash = () => window.location.hash
 
+const scenes = [
+  ...detailedProjects.map((project, index) => ({
+    chapter: 'projects',
+    label: project.shortTitle,
+    content: <Projects project={project} first={index === 0} />,
+  })),
+  { chapter: 'experience', label: 'Experience', content: <Experience id={null} /> },
+  { chapter: 'about', label: 'About', content: <About id={null} /> },
+  { chapter: 'skills', label: 'Skills', content: <Skills id={null} /> },
+  { chapter: 'education', label: 'Education', content: <Education id={null} /> },
+  { chapter: 'achievements', label: 'Achievements', content: <Achievements id={null} /> },
+  { chapter: 'contact', label: 'Contact', content: <><Contact id={null} /><Footer /></> },
+]
+
 function App() {
+  const flightRef = useRef(null)
+  const [activeFlight, setActiveFlight] = useState(null)
   const hash = useSyncExternalStore(subscribe, getHash, () => '')
   const isDetail = hash.startsWith('#/projects/')
   const project = detailedProjects.find(item => hash === `#/projects/${item.slug}`)
@@ -35,7 +52,8 @@ function App() {
         window.scrollTo({ top: 0, behavior: 'instant' })
         document.getElementById('project-heading')?.focus({ preventScroll: true })
       } else if (/^#[a-z-]+$/.test(hash)) {
-        document.getElementById(hash.slice(1))?.scrollIntoView()
+        const target = document.getElementById(hash.slice(1))
+        target?.scrollIntoView({ behavior: target.classList.contains('flight-anchor') ? 'instant' : 'auto' })
       }
     })
     return () => cancelAnimationFrame(frame)
@@ -43,14 +61,14 @@ function App() {
 
   return (
     <>
-      <CosmicBackground />
+      <CosmicBackground flightRef={isDetail ? null : flightRef} />
       <a className="skip-link" href="#main-content" onClick={event => {
         event.preventDefault()
         const main = document.getElementById('main-content')
         main?.focus({ preventScroll: true })
         main?.scrollIntoView()
       }}>Skip to content</a>
-      <Navbar isDetail={isDetail} />
+      <Navbar isDetail={isDetail} activeFlight={activeFlight} />
       <main id="main-content" tabIndex={-1}>
         {isDetail ? (
           project ? <ProjectDetail key={project.slug} project={project} /> : (
@@ -63,17 +81,20 @@ function App() {
         ) : (
           <>
             <Hero />
-            <Projects />
-            <Experience />
-            <About />
-            <Skills />
-            <Education />
-            <Achievements />
-            <Contact />
+            <PortfolioFlight flightRef={flightRef} scenes={scenes} onActiveChange={setActiveFlight}>
+              <Projects />
+              <Experience />
+              <About />
+              <Skills />
+              <Education />
+              <Achievements />
+              <Contact />
+              <Footer />
+            </PortfolioFlight>
           </>
         )}
       </main>
-      <Footer />
+      {isDetail && <Footer />}
     </>
   )
 }

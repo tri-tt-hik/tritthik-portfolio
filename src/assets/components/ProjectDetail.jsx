@@ -18,6 +18,18 @@ export default function ProjectDetail({ project }) {
       <div className="section-inner project-detail-layout">
         <div className="detail-main">
           <section aria-labelledby="project-context"><p className="section-label">The context</p><h2 id="project-context">{project.question}</h2>{project.overview.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</section>
+          {project.screenshots && <section aria-labelledby="project-screenshots">
+            <h2 id="project-screenshots">Inside MedAudit AI</h2>
+            <p>Application screenshots with synthetic patient and insurance records.</p>
+            <div className="project-screenshot-gallery">
+              {project.screenshots.map(({ src, alt, caption }) => (
+                <figure key={src}>
+                  <a href={src} target="_blank" rel="noreferrer" aria-label={`Open screenshot of ${caption.toLowerCase()}`}><img src={src} alt={alt} width={1265} height={712} loading="lazy" /></a>
+                  <figcaption>{caption}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>}
           <section aria-labelledby="project-implementation"><h2 id="project-implementation">What I built</h2>
             <div className="implementation-list">{project.implementation.map(item => <div key={item.title}><h3>{item.title}</h3><p>{item.text}</p></div>)}</div>
           </section>
