@@ -1,0 +1,202 @@
+.portfolio-flight {
+  --space-blur: 9px;
+  --space-mask: #edf2f8;
+  --space-mask-soft: #edf2f88f;
+  --space-cool: #557b9e42;
+  --space-teal: #598f9040;
+  --space-gold: #9b794d35;
+  --space-shadow: #b0c1d84a;
+  --nebula-opacity: .18;
+  --aurora-strength: .73;
+}
+
+.dark .portfolio-flight {
+  --space-mask: #09131f;
+  --space-mask-soft: #09131f90;
+  --space-cool: #36547d80;
+  --space-teal: #448c8c80;
+  --space-gold: #af824562;
+  --space-shadow: #080f1bca;
+  --nebula-opacity: .74;
+  --aurora-strength: 1;
+}
+
+.portfolio-flight.is-pinned .section { background: transparent; }
+
+.portfolio-flight:not(.is-pinned) .section,
+.flight-backdrop {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--scene-wash, var(--section-wash));
+}
+
+.flight-backdrops {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.flight-backdrop {
+  position: absolute;
+  inset: 0;
+}
+
+.flight-backdrop[data-backdrop-state='hidden'] { visibility: hidden; }
+.flight-backdrop[data-backdrop-state='entering'] { animation: reveal-atmosphere .68s ease-in-out both; }
+.flight-backdrop[data-backdrop-state='leaving'] { animation: reveal-atmosphere .68s ease-in-out reverse both; }
+
+@supports (mix-blend-mode: plus-lighter) {
+  .flight-backdrop:is([data-backdrop-state='entering'], [data-backdrop-state='leaving']) { mix-blend-mode: plus-lighter; }
+}
+
+@keyframes reveal-atmosphere {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+:is(.portfolio-flight:not(.is-pinned) .section, .flight-backdrop)::before,
+.flight-backdrop::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+:is(.portfolio-flight:not(.is-pinned) .section, .flight-backdrop)::before {
+  z-index: -2;
+  inset: -7%;
+  background: var(--scene-art);
+  opacity: var(--scene-art-opacity, 1);
+  filter: blur(var(--space-blur));
+  translate: var(--scene-parallax-x, 0px) var(--scene-parallax-y, 0px);
+  transition: translate 1.35s cubic-bezier(.18, .72, .35, 1);
+}
+
+.flight-backdrop::after {
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: clamp(280px, 49vw, 730px);
+  height: clamp(280px, 66vh, 560px);
+  background: radial-gradient(ellipse closest-side, var(--scene-light, var(--space-cool)), transparent);
+  translate: calc(var(--scene-pointer-x, 50vw) - 50%) calc(var(--scene-pointer-y, 40vh) - 50%);
+  opacity: calc(var(--scene-pointer-glow, 0) * var(--scene-light-strength, .36));
+  transition: translate .95s cubic-bezier(.18, .72, .35, 1), opacity .72s ease-out;
+}
+
+.portfolio-flight :is(.projects-section, [data-flight-backdrop='projects']) {
+  --scene-art: linear-gradient(90deg, var(--space-mask) 6%, var(--space-mask-soft) 43%, transparent 83%),
+    url('../images/nebula.webp') center right / cover no-repeat;
+  --scene-art-opacity: var(--nebula-opacity);
+  --scene-light: var(--space-gold);
+  --scene-wash: linear-gradient(108deg, var(--section-wash), transparent 72%);
+}
+
+.portfolio-flight :is(.experience-section, [data-flight-backdrop='experience']) {
+  --scene-art: radial-gradient(ellipse at 83% 15%, var(--space-cool), transparent 48%),
+    url('../aurora.svg') 55% 28% / 113% 105% no-repeat,
+    radial-gradient(ellipse at 25% 76%, var(--space-teal), transparent 54%);
+  --scene-art-opacity: var(--aurora-strength);
+  --scene-light: var(--space-teal);
+  --scene-light-strength: .75;
+  --scene-wash: linear-gradient(131deg, var(--section-wash), transparent 75%);
+  --aurora-distance: -3%;
+  --aurora-angle: -6deg;
+}
+
+.portfolio-flight :is(.about-section, [data-flight-backdrop='about']) {
+  --scene-art: radial-gradient(ellipse at 71% 35%, transparent 12%, var(--space-mask-soft) 44%, var(--space-mask) 80%),
+    url('../images/nebula.webp') right 38% / cover no-repeat;
+  --scene-art-opacity: calc(var(--nebula-opacity) * .82);
+  --scene-light: var(--space-gold);
+  --scene-wash: radial-gradient(ellipse at 8% 74%, var(--space-gold), transparent 54%);
+}
+
+.portfolio-flight :is(.about-section, [data-flight-backdrop='about'])::before { scale: -1 1; }
+
+.portfolio-flight :is(.skills-section, [data-flight-backdrop='skills']) {
+  --scene-art: radial-gradient(ellipse 64% 64% at 95% 103%, transparent 69%, var(--space-teal) 70%, transparent 71%,
+      transparent 83%, var(--space-cool) 83.5%, transparent 84.5%, transparent 95%, var(--space-cool) 95.5%, transparent 96.5%),
+    radial-gradient(ellipse at 95% 86%, var(--space-cool), transparent 56%);
+  --scene-light: var(--space-teal);
+  --scene-wash: linear-gradient(142deg, var(--section-wash), transparent 70%);
+}
+
+.portfolio-flight :is(.skills-section, [data-flight-backdrop='skills'])::before {
+  mask-image: linear-gradient(118deg, transparent 18%, #000b 56%, #000 86%);
+}
+
+.portfolio-flight :is(.education-section, [data-flight-backdrop='education']) {
+  --scene-art: radial-gradient(ellipse 78% 51% at 62% 120%, var(--space-mask) 62%, var(--space-shadow) 86%,
+      var(--space-cool) 99%, var(--space-teal) 100%, transparent 104%),
+    radial-gradient(ellipse at 61% 93%, var(--space-cool), transparent 55%);
+  --scene-wash: linear-gradient(160deg, var(--section-wash), transparent 67%);
+}
+
+.portfolio-flight :is(.certifications-section, [data-flight-backdrop='certifications']) {
+  --scene-art: radial-gradient(ellipse at 84% 72%, var(--space-gold), transparent 50%),
+    radial-gradient(ellipse at 12% 32%, var(--space-cool), transparent 57%);
+  --scene-light: var(--space-gold);
+}
+
+.portfolio-flight :is(.achievements-section, [data-flight-backdrop='achievements']) {
+  --scene-art: radial-gradient(ellipse 65% 44% at 71% 2%, var(--space-gold), transparent 75%),
+    radial-gradient(ellipse 52% 41% at 94% 25%, var(--space-teal), transparent 82%),
+    radial-gradient(ellipse at 11% 85%, var(--space-cool), transparent 46%);
+  --scene-light: var(--space-gold);
+  --scene-light-strength: .65;
+}
+
+.portfolio-flight :is(.contact-section, [data-flight-backdrop='contact']) {
+  --scene-art: radial-gradient(ellipse at 78% 83%, var(--space-gold), transparent 56%),
+    url('../aurora.svg') 80% 95% / 118% 104% no-repeat,
+    radial-gradient(ellipse at 86% 53%, var(--space-cool), transparent 59%);
+  --scene-art-opacity: calc(var(--aurora-strength) * .82);
+  --scene-light: var(--space-gold);
+  --scene-light-strength: .7;
+  --aurora-distance: 2%;
+  --aurora-angle: 4deg;
+}
+
+.flight-backdrop:is([data-flight-backdrop='experience'], [data-flight-backdrop='contact'])::before {
+  animation: section-aurora 38s ease-in-out infinite alternate;
+}
+
+.portfolio-flight :is(.contact-section, [data-flight-backdrop='contact'])::before {
+  scale: -1 1;
+  animation-duration: 52s;
+  animation-delay: -19s;
+}
+
+.flight-backdrop[data-backdrop-state='hidden']::before { animation-play-state: paused; }
+
+@keyframes section-aurora {
+  from { transform: translate3d(1%, 1%, 0) rotate(var(--aurora-angle)) scaleY(.95); }
+  to { transform: translate3d(var(--aurora-distance), -2%, 0) rotate(2deg) scaleY(1.06); }
+}
+
+@media (min-width: 1001px) {
+  .achievements-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .achievements-grid article {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 16px;
+    padding: clamp(20px, 2.25vw, 36px);
+  }
+  .achievements-grid h3 { margin-bottom: 14px; font-size: clamp(1.4rem, 1.9vw, 1.85rem); }
+  .achievements-grid article > div > p:last-child { font-size: clamp(1rem, 1.25vw, 1.125rem); line-height: 1.6; }
+  .achievement-emblem { width: 56px; height: 56px; }
+  .achievement-emblem svg { width: 32px; height: 32px; }
+}
+
+@media (max-width: 760px) {
+  .portfolio-flight { --space-blur: 6px; }
+  :is(.portfolio-flight:not(.is-pinned) .section, .flight-backdrop)::before { inset: -4% -16%; }
+  .portfolio-flight :is(.projects-section, [data-flight-backdrop='projects']) { --scene-art-opacity: calc(var(--nebula-opacity) * .65); }
+}
+
+@media print {
+  .flight-backdrops { display: none; }
+}

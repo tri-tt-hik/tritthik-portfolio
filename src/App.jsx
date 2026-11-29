@@ -5,6 +5,7 @@ import Navbar from './assets/components/Navbar'
 import Hero from './assets/components/Hero'
 import About from './assets/components/About'
 import Education from './assets/components/Education'
+import Certifications from './assets/components/Certifications'
 import Experience from './assets/components/Experience'
 import Skills from './assets/components/Skills'
 import Projects from './assets/components/Projects'
@@ -32,6 +33,7 @@ const scenes = [
   { chapter: 'about', label: 'About', content: <About id={null} /> },
   { chapter: 'skills', label: 'Skills', content: <Skills id={null} /> },
   { chapter: 'education', label: 'Education', content: <Education id={null} /> },
+  { chapter: 'certifications', label: 'Certifications', content: <Certifications id={null} /> },
   { chapter: 'achievements', label: 'Achievements', content: <Achievements id={null} /> },
   { chapter: 'contact', label: 'Contact', content: <><Contact id={null} /><Footer /></> },
 ]
@@ -61,7 +63,7 @@ function App() {
 
   return (
     <>
-      <CosmicBackground flightRef={isDetail ? null : flightRef} />
+      <CosmicBackground flightRef={isDetail ? null : flightRef} showAurora={Boolean(project)} />
       <a className="skip-link" href="#main-content" onClick={event => {
         event.preventDefault()
         const main = document.getElementById('main-content')
@@ -87,6 +89,7 @@ function App() {
               <About />
               <Skills />
               <Education />
+              <Certifications />
               <Achievements />
               <Contact />
               <Footer />

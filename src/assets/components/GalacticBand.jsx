@@ -6,7 +6,7 @@ const palettes = {
   light: ['#5079a7', '#596996', '#9b773a'],
 }
 
-const stars = Array.from({ length: 260 }, (_, index) => {
+const stars = Array.from({ length: 108 }, (_, index) => {
   const random = offset => {
     const value = Math.sin((index + 1) * 12.9898 + offset * 78.233) * 43758.5453
     return value - Math.floor(value)
@@ -53,10 +53,10 @@ export default function GalacticBand({ flightRef }) {
       pointer.strength += (target.strength - pointer.strength) * ease
 
       context.clearRect(0, 0, width, height)
-      const count = width < 640 ? 135 : stars.length
+      const count = width < 640 ? 60 : stars.length
       const reach = Math.min(210, width * .2)
       const reachSquared = reach * reach
-      const intensity = theme === 'dark' ? 1 : .72
+      const intensity = theme === 'dark' ? .76 : .55
 
       for (let index = 0; index < count; index += 1) {
         const star = stars[index]

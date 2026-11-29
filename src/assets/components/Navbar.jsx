@@ -4,7 +4,8 @@ import ThemeToggle from './ThemeToggle'
 
 const links = [
   ['Home', '#home'], ['Projects', '#projects'], ['Experience', '#experience'], ['About', '#about'],
-  ['Skills', '#skills'], ['Education', '#education'], ['Achievements', '#achievements'], ['Contact', '#contact']
+  ['Skills', '#skills'], ['Education', '#education'], ['Certifications', '#certifications'],
+  ['Achievements', '#achievements'], ['Contact', '#contact']
 ]
 
 export default function Navbar({ isDetail, activeFlight }) {

@@ -128,13 +128,20 @@ export const projects = [
 
 export const achievements = [
   {
+    type: "research",
     title: "Paper Presentation",
     desc:
       'Won First Prize at the paper presentation competition conducted by Madras Institute of Technology, for the paper titled "AI-Based Fire Station Location Optimization for Enhanced Fire and Rescue Coverage in Tamil Nadu."'
   },
   {
+    type: "sport",
     title: "Roller Skating",
     desc:
       "Represented Tamil Nadu at the National Speed Slalom Skating Championship, demonstrating discipline, endurance, and competitive excellence."
+  },
+  {
+    type: "coding",
+    title: "150+ problems solved on LeetCode",
+    url: "https://leetcode.com/u/t_r_i_tt_h_i_k/"
   }
 ]

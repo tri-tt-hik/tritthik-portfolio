@@ -26,7 +26,7 @@ export default function Hero() {
 
   return (
     <section id="home" className="hero section" ref={sectionRef}>
-      <Particles className="hero-stars" quantity={350} color="#e8e1ce" staticity={100} ease={65} interactionRadius={280} repulsion={100} />
+      <Particles className="hero-stars" quantity={175} color="#e8e1ce" staticity={100} ease={65} interactionRadius={280} repulsion={100} />
       <FluidCodeReveal imageUrl={codeImage} />
       <div className="hero-legibility" aria-hidden="true" />
       <div className="section-inner hero-layout">
@@ -55,7 +55,7 @@ export default function Hero() {
       <div className="section-inner hero-footnote" aria-label="Résumé highlights">
         <span>Integrated M.Tech CSE <strong>SSN College of Engineering</strong></span>
         <span><strong>8.43</strong> CGPA</span>
-        <span><strong>3</strong> independent AI projects + internship work</span>
+        <span><strong>3+</strong> independent AI projects + internship work</span>
         <span><strong>2026</strong> ICCIDS web team</span>
       </div>
     </section>

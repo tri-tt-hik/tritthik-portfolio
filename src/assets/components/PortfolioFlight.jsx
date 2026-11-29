@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { IconArrowLeft, IconArrowRight } from '@tabler/icons-react'
 import { createParticleTransition } from './flightParticles'
 import '../styles/flight.css'
+import '../styles/atmospheres.css'
 
 const motionQuery = '(prefers-reduced-motion: no-preference)'
 const prefersMotion = () => window.matchMedia(motionQuery).matches
@@ -13,14 +14,17 @@ const subscribeToMotion = callback => {
 
 function FlightStage({ flightRef, scenes, onActiveChange }) {
   const stageRef = useRef(null)
+  const backdropsRef = useRef(null)
   const canvasRef = useRef(null)
   const navigationRef = useRef(null)
   const [current, setCurrent] = useState(0)
+  const chapters = [...new Set(scenes.map(scene => scene.chapter))]
 
   useLayoutEffect(() => {
     const flight = flightRef.current
     const stage = stageRef.current
     const panels = Array.from(stage.querySelectorAll('.flight-scene'))
+    const backdrops = new Map([...backdropsRef.current.children].map(layer => [layer.dataset.flightBackdrop, layer]))
     const particles = createParticleTransition(canvasRef.current)
     const last = panels.length - 1
     const markers = [...flight.querySelectorAll('.flight-stop')]
@@ -44,6 +48,9 @@ function FlightStage({ flightRef, scenes, onActiveChange }) {
         panel.dataset.flightState = panelIndex === index ? 'current' : 'hidden'
         panel.inert = panelIndex !== index
       })
+      for (const [chapter, layer] of backdrops) {
+        layer.dataset.backdropState = chapter === scenes[index].chapter ? 'current' : 'hidden'
+      }
       transitioning = false
     }
 
@@ -51,6 +58,9 @@ function FlightStage({ flightRef, scenes, onActiveChange }) {
       if (next === index) return
       const previousPanel = panels[index]
       const nextPanel = panels[next]
+      const previousBackdrop = backdrops.get(scenes[index].chapter)
+      const nextBackdrop = backdrops.get(scenes[next].chapter)
+      const backdropChanges = previousBackdrop !== nextBackdrop
       index = next
       setCurrent(next)
 
@@ -61,6 +71,10 @@ function FlightStage({ flightRef, scenes, onActiveChange }) {
       const finish = () => {
         previousPanel.dataset.flightState = 'hidden'
         nextPanel.inert = false
+        if (backdropChanges) {
+          previousBackdrop.dataset.backdropState = 'hidden'
+          nextBackdrop.dataset.backdropState = 'current'
+        }
         transitioning = false
         if (pinned) show(requested, true)
       }
@@ -68,6 +82,10 @@ function FlightStage({ flightRef, scenes, onActiveChange }) {
       if (animated && particles) {
         transitioning = true
         previousPanel.dataset.flightState = 'leaving'
+        if (backdropChanges) {
+          previousBackdrop.dataset.backdropState = 'leaving'
+          nextBackdrop.dataset.backdropState = 'entering'
+        }
         particles.play(previousPanel, nextPanel, finish)
       } else {
         finish()
@@ -141,6 +159,12 @@ function FlightStage({ flightRef, scenes, onActiveChange }) {
         </div>
       ))}
       <div className="flight-stage" ref={stageRef} tabIndex={-1}>
+        <div className="flight-backdrops" ref={backdropsRef} aria-hidden="true">
+          {chapters.map((chapter, index) => (
+            <div className="flight-backdrop" key={chapter} data-flight-backdrop={chapter}
+              data-backdrop-state={index === 0 ? 'current' : 'hidden'} />
+          ))}
+        </div>
         {scenes.map(({ chapter, label, content }, index) => (
           <div className={`flight-scene flight-scene-${chapter}`} key={label}
             data-flight-state={index === 0 ? 'current' : 'hidden'} inert={index !== 0}>
@@ -159,6 +183,47 @@ function FlightStage({ flightRef, scenes, onActiveChange }) {
 
 export default function PortfolioFlight({ flightRef, scenes, onActiveChange, children }) {
   const motion = useSyncExternalStore(subscribeToMotion, prefersMotion, () => false)
+
+  useEffect(() => {
+    if (!motion) return
+    const flight = flightRef.current
+    const backdrops = flight.querySelector('.flight-backdrops')
+    let frame = 0
+
+    function clearLight() {
+      cancelAnimationFrame(frame)
+      backdrops.style.removeProperty('--scene-pointer-glow')
+      backdrops.style.removeProperty('--scene-parallax-x')
+      backdrops.style.removeProperty('--scene-parallax-y')
+    }
+
+    function steerLight(event) {
+      if (event.pointerType === 'touch') return
+
+      cancelAnimationFrame(frame)
+      const { clientX, clientY } = event
+      frame = requestAnimationFrame(() => {
+        const bounds = backdrops.getBoundingClientRect()
+        const x = clientX - bounds.left
+        const y = clientY - bounds.top
+        backdrops.style.setProperty('--scene-pointer-x', `${x}px`)
+        backdrops.style.setProperty('--scene-pointer-y', `${y}px`)
+        backdrops.style.setProperty('--scene-parallax-x', `${(x / bounds.width - .5) * 32}px`)
+        backdrops.style.setProperty('--scene-parallax-y', `${(y / bounds.height - .5) * 20}px`)
+        backdrops.style.setProperty('--scene-pointer-glow', '1')
+      })
+    }
+
+    flight.addEventListener('pointermove', steerLight, { passive: true })
+    flight.addEventListener('pointerleave', clearLight)
+    window.addEventListener('blur', clearLight)
+    return () => {
+      clearLight()
+      flight.removeEventListener('pointermove', steerLight)
+      flight.removeEventListener('pointerleave', clearLight)
+      window.removeEventListener('blur', clearLight)
+    }
+  }, [flightRef, motion])
 
   return motion
     ? <FlightStage flightRef={flightRef} scenes={scenes} onActiveChange={onActiveChange} />
