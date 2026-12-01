@@ -1,4 +1,4 @@
-const duration = 940
+const defaultDuration = 940
 const componentEdges = '.workflow, .workflow-node, .project-screenshot-cover, .experience-body, .focus-list article, .skill-group, .education-entry, .achievements-grid article, .contact-aside, .button'
 
 function ease(start, end, progress) {
@@ -90,7 +90,7 @@ export function createParticleTransition(canvas) {
     clearPanels()
   }
 
-  function play(previous, next, finish) {
+  function play(previous, next, finish, duration = defaultDuration) {
     cancel()
     const rect = canvas.getBoundingClientRect()
     const width = Math.floor(rect.width)

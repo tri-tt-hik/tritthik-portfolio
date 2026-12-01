@@ -91,7 +91,32 @@
     url('../images/nebula.webp') center right / cover no-repeat;
   --scene-art-opacity: var(--nebula-opacity);
   --scene-light: var(--space-gold);
-  --scene-wash: linear-gradient(108deg, var(--section-wash), transparent 72%);
+  --home-blend-depth: clamp(80px, 10vh, 110px);
+  --scene-wash: linear-gradient(to bottom, #0b1420, #0b142000 var(--home-blend-depth)),
+    linear-gradient(108deg, var(--section-wash), transparent 72%);
+}
+
+.dark .portfolio-flight :is(.projects-section, [data-flight-backdrop='projects']) {
+  --home-blend-depth: clamp(160px, 24vh, 260px);
+}
+
+.portfolio-flight .projects-section { border-top-color: transparent; }
+
+/* Match the homepage at the join, then let the nebula emerge gradually. */
+.portfolio-flight:not(.is-pinned) .projects-section::before,
+.portfolio-flight .flight-backdrop[data-flight-backdrop='projects']::before {
+  mask-image: linear-gradient(to bottom, transparent 12%, #000 calc(12% + clamp(140px, 22vh, 240px)));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portfolio-flight :is(.projects-section, [data-flight-backdrop='projects'])::before {
+    animation: project-nebula-float 14s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes project-nebula-float {
+  from { transform: translate3d(-1%, .75%, 0) rotate(-.3deg) scale(1.02); }
+  to { transform: translate3d(1.2%, -1%, 0) rotate(.3deg) scale(1.04); }
 }
 
 .portfolio-flight :is(.experience-section, [data-flight-backdrop='experience']) {
@@ -117,15 +142,22 @@
 .portfolio-flight :is(.about-section, [data-flight-backdrop='about'])::before { scale: -1 1; }
 
 .portfolio-flight :is(.skills-section, [data-flight-backdrop='skills']) {
-  --scene-art: radial-gradient(ellipse 64% 64% at 95% 103%, transparent 69%, var(--space-teal) 70%, transparent 71%,
-      transparent 83%, var(--space-cool) 83.5%, transparent 84.5%, transparent 95%, var(--space-cool) 95.5%, transparent 96.5%),
-    radial-gradient(ellipse at 95% 86%, var(--space-cool), transparent 56%);
-  --scene-light: var(--space-teal);
-  --scene-wash: linear-gradient(142deg, var(--section-wash), transparent 70%);
+  --scene-art: url('../images/skills-eclipse.svg') center / 170vmin auto no-repeat,
+    radial-gradient(ellipse at center, #5e729220, transparent 55%);
+  --scene-art-opacity: .24;
+  --scene-light: var(--space-gold);
+  --scene-light-strength: .2;
+  --scene-wash: linear-gradient(142deg, var(--section-wash), transparent 75%);
 }
 
-.portfolio-flight :is(.skills-section, [data-flight-backdrop='skills'])::before {
-  mask-image: linear-gradient(118deg, transparent 18%, #000b 56%, #000 86%);
+.dark .portfolio-flight :is(.skills-section, [data-flight-backdrop='skills']) {
+  --scene-art-opacity: .9;
+}
+
+.portfolio-flight:not(.is-pinned) .skills-section::before,
+.portfolio-flight .flight-backdrop[data-flight-backdrop='skills']::before {
+  inset: 0;
+  filter: blur(2px);
 }
 
 .portfolio-flight :is(.education-section, [data-flight-backdrop='education']) {
@@ -195,6 +227,12 @@
   .portfolio-flight { --space-blur: 6px; }
   :is(.portfolio-flight:not(.is-pinned) .section, .flight-backdrop)::before { inset: -4% -16%; }
   .portfolio-flight :is(.projects-section, [data-flight-backdrop='projects']) { --scene-art-opacity: calc(var(--nebula-opacity) * .65); }
+  .portfolio-flight:not(.is-pinned) .skills-section::before,
+  .portfolio-flight .flight-backdrop[data-flight-backdrop='skills']::before {
+    inset: 0;
+    background-position: center, center;
+    background-size: 170vmin auto, auto;
+  }
 }
 
 @media print {

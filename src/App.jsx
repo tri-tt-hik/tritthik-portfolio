@@ -16,6 +16,7 @@ import Footer from './assets/components/Footer'
 import { detailedProjects } from './assets/data/projectDetails'
 import CosmicBackground from './assets/components/CosmicBackground'
 import PortfolioFlight from './assets/components/PortfolioFlight'
+import OpeningSequence from './assets/components/OpeningSequence'
 
 const subscribe = callback => {
   window.addEventListener('hashchange', callback)
@@ -41,6 +42,7 @@ const scenes = [
 function App() {
   const flightRef = useRef(null)
   const [activeFlight, setActiveFlight] = useState(null)
+  const [introComplete, setIntroComplete] = useState(false)
   const hash = useSyncExternalStore(subscribe, getHash, () => '')
   const isDetail = hash.startsWith('#/projects/')
   const project = detailedProjects.find(item => hash === `#/projects/${item.slug}`)
@@ -49,6 +51,7 @@ function App() {
     document.title = project
       ? `${project.shortTitle} | Tritthik Thilagar`
       : 'Tritthik Thilagar | AI & Full-Stack Developer'
+    if (!introComplete) return
     const frame = requestAnimationFrame(() => {
       if (isDetail) {
         window.scrollTo({ top: 0, behavior: 'instant' })
@@ -59,10 +62,10 @@ function App() {
       }
     })
     return () => cancelAnimationFrame(frame)
-  }, [hash, isDetail, project])
+  }, [hash, isDetail, project, introComplete])
 
   return (
-    <>
+    <OpeningSequence complete={introComplete} onComplete={setIntroComplete}>
       <CosmicBackground flightRef={isDetail ? null : flightRef} showAurora={Boolean(project)} />
       <a className="skip-link" href="#main-content" onClick={event => {
         event.preventDefault()
@@ -98,7 +101,7 @@ function App() {
         )}
       </main>
       {isDetail && <Footer />}
-    </>
+    </OpeningSequence>
   )
 }
 

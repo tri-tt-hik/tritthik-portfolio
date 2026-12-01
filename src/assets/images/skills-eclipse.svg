@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" fill="none">
+  <defs>
+    <radialGradient id="corona">
+      <stop offset=".52" stop-color="#bda66f" stop-opacity="0"/>
+      <stop offset=".555" stop-color="#bda66f" stop-opacity=".3"/>
+      <stop offset=".63" stop-color="#7b899c" stop-opacity=".14"/>
+      <stop offset=".79" stop-color="#4b6583" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#4b6583" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="moon" cx=".3" cy=".25" r=".9">
+      <stop stop-color="#111b29"/>
+      <stop offset=".6" stop-color="#080f19"/>
+      <stop offset="1" stop-color="#0b1420"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="285" y1="285" x2="730" y2="735" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f1e6ca"/>
+      <stop offset=".25" stop-color="#bda66f" stop-opacity=".85"/>
+      <stop offset=".65" stop-color="#9c875a" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#6a809a" stop-opacity=".4"/>
+    </linearGradient>
+    <radialGradient id="flare">
+      <stop stop-color="#fff9e9" stop-opacity=".95"/>
+      <stop offset=".14" stop-color="#f0e3bd" stop-opacity=".65"/>
+      <stop offset=".38" stop-color="#c5ac70" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#bda66f" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="corona-texture" x="-25%" y="-25%" width="150%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency=".016" numOctaves="3" seed="12" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="22" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <filter id="soft"><feGaussianBlur stdDeviation="15"/></filter>
+    <filter id="bloom"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <circle cx="500" cy="500" r="470" fill="url(#corona)" filter="url(#corona-texture)"/>
+  <circle cx="500" cy="500" r="274" stroke="url(#rim)" stroke-width="21" opacity=".55" filter="url(#soft)"/>
+  <circle cx="500" cy="500" r="270" fill="url(#moon)"/>
+  <circle cx="500" cy="500" r="271" stroke="url(#rim)" stroke-width="2.1"/>
+  <path d="M 245 411 A 270 270 0 0 1 413 244" stroke="#eee3c8" stroke-width="6" opacity=".65" filter="url(#bloom)"/>
+  <path d="M 253 391 A 270 270 0 0 1 389 254" stroke="#f9f1dd" stroke-width="2.2" opacity=".9"/>
+  <circle cx="309" cy="309" r="100" fill="url(#flare)"/>
+  <ellipse cx="309" cy="309" rx="6" ry="31" transform="rotate(44 309 309)" fill="#fbf4e4" opacity=".8" filter="url(#bloom)"/>
+</svg>

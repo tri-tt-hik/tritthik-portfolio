@@ -1,0 +1,32 @@
+html.intro-running {
+  overflow: hidden;
+  overscroll-behavior: none;
+  padding-right: var(--opening-scrollbar-width, 0px);
+}
+
+.intro-running body { background: #000; }
+.intro-running .site-header { right: var(--opening-scrollbar-width, 0px); }
+
+.opening-sequence {
+  --opening-name: 0;
+  --opening-reveal: 0;
+}
+
+/* Keep every element in its final layout; reveal the existing heading first. */
+.opening-sequence[data-intro-complete="false"] :is(
+  .site-content > :not(main),
+  main > :not(.hero),
+  .hero > :not(.hero-layout),
+  .hero-layout > :not(.hero-intro),
+  .hero-intro > :not(h1)
+) {
+  opacity: var(--opening-reveal) !important;
+}
+
+.opening-sequence[data-intro-complete="false"] .hero {
+  background: color-mix(in srgb, var(--paper) calc(var(--opening-reveal) * 100%), #000);
+}
+
+.opening-sequence[data-intro-complete="false"] .hero h1 {
+  opacity: var(--opening-name);
+}

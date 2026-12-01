@@ -86,7 +86,7 @@ function FlightStage({ flightRef, scenes, onActiveChange }) {
           previousBackdrop.dataset.backdropState = 'leaving'
           nextBackdrop.dataset.backdropState = 'entering'
         }
-        particles.play(previousPanel, nextPanel, finish)
+        particles.play(previousPanel, nextPanel, finish, backdropChanges ? undefined : 880)
       } else {
         finish()
       }

@@ -1,32 +1,15 @@
-import { useRef } from 'react'
-import { useGSAP } from '@gsap/react'
 import { useReducedMotion } from 'motion/react'
-import gsap from 'gsap'
 import { personalInfo } from '../data/portfolioData'
 import FluidCodeReveal from './FluidCodeReveal/FluidCodeReveal'
 import { Particles } from './magicui/Particles'
 import codeImage from '../images/hover_bg.jpg'
 
 export default function Hero() {
-  const sectionRef = useRef(null)
   const reducedMotion = useReducedMotion()
 
-  useGSAP(() => {
-    const media = gsap.matchMedia()
-    media.add('(prefers-reduced-motion: no-preference)', () => {
-      const entrance = gsap.timeline({ defaults: { ease: 'power3.out' } })
-      entrance.from('.hero-greeting', { opacity: 0, y: 12, duration: .65 }, .1)
-        .from('.hero-name-text', { yPercent: 110, duration: 1.15, stagger: .12, ease: 'power4.out' }, .18)
-        .from('.hero-role, .hero-copy, .hero-actions', { opacity: 0, y: 18, duration: .8, stagger: .1 }, .65)
-        .from('.hero-aside', { opacity: 0, y: 18, duration: 1 }, .5)
-        .from('.hero-footnote, .hero-reveal-note', { opacity: 0, duration: .8, stagger: .1 }, 1)
-    })
-    return () => media.revert()
-  }, { scope: sectionRef })
-
   return (
-    <section id="home" className="hero section" ref={sectionRef}>
-      <Particles className="hero-stars" quantity={175} color="#e8e1ce" staticity={100} ease={65} interactionRadius={280} repulsion={100} />
+    <section id="home" className="hero section">
+      <Particles className="hero-stars" quantity={200} color="#e8e1ce" staticity={100} ease={65} interactionRadius={280} repulsion={100} />
       <FluidCodeReveal imageUrl={codeImage} />
       <div className="hero-legibility" aria-hidden="true" />
       <div className="section-inner hero-layout">
