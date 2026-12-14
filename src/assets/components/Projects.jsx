@@ -1,57 +1,88 @@
-import { useReducedMotion } from 'motion/react'
+import { useRef } from 'react'
+import { IconArrowDown, IconArrowUpRight } from '@tabler/icons-react'
 import { detailedProjects } from '../data/projectDetails'
 import ProjectWorkflow from './ProjectWorkflow'
+import { useProjectOrbit } from './useProjectOrbit'
+import './Projects.css'
 
-export default function Projects({ project: selectedProject, first }) {
-  const reducedMotion = useReducedMotion()
-  const tilt = event => {
-    if (event.pointerType !== 'mouse' || reducedMotion) return
-    const bounds = event.currentTarget.getBoundingClientRect()
-    event.currentTarget.style.setProperty('--tilt-x', `${(event.clientY - bounds.top - bounds.height / 2) / bounds.height * -5}deg`)
-    event.currentTarget.style.setProperty('--tilt-y', `${(event.clientX - bounds.left - bounds.width / 2) / bounds.width * 5}deg`)
-  }
-  const resetTilt = event => {
-    event.currentTarget.style.setProperty('--tilt-x', '0deg')
-    event.currentTarget.style.setProperty('--tilt-y', '0deg')
-  }
+const illustratedPreviews = {
+  'monet-style-transfer': 'A garden photograph blends into an Impressionist painting',
+  'real-time-deepfake-detection': 'A face in a film frame with visual analysis marks',
+  'driver-assistance': 'Cars on a night road with object detection boxes',
+}
+
+function ProjectPreview({ project }) {
+  const screenshot = project.screenshots?.[0]
+  const illustration = illustratedPreviews[project.slug]
+
+  if (!screenshot && !illustration) return <ProjectWorkflow project={project} compact />
+
   return (
-    <section id={selectedProject ? undefined : 'projects'} className="section projects-section">
-      <div className="section-inner">
-        <div className="section-heading">
-          <div><p className="section-label">Projects</p><h2>From models to working software.</h2></div>
-          {(!selectedProject || first) && <p>Applied AI and full-stack builds.<br />The problems, the pipelines, and what I built.</p>}
-        </div>
-        <div className="projects-grid">
-          {(selectedProject ? [selectedProject] : detailedProjects).map(project => (
-            <article className={`project-card project-${project.slug}`} key={project.slug}>
-              <a className="project-cover-link" href={`#/projects/${project.slug}`} aria-label={`Read about ${project.shortTitle}`} tabIndex={-1} onPointerMove={tilt} onPointerLeave={resetTilt}>
-                {project.screenshots ? (
-                  <figure className="project-screenshot-cover">
-                    <img src={project.screenshots[0].src} alt={project.screenshots[0].alt} width={1265} height={712} />
-                    <figcaption>{project.screenshots[0].caption} · Synthetic data</figcaption>
-                  </figure>
-                ) : <ProjectWorkflow project={project} compact />}
-              </a>
-              <div className="project-card-body">
-                <p className="project-category">{project.category}</p>
-                <h3><a href={`#/projects/${project.slug}`}>{project.shortTitle}</a></h3>
-                <p className="project-summary">{project.summary}</p>
-                <ul className="tech-list" aria-label={`${project.shortTitle} technologies`}>
-                  {project.tech.map(tech => <li key={tech}>{tech}</li>)}
-                </ul>
-                <div className="project-card-links">
-                  <a className="text-link" href={`#/projects/${project.slug}`}>View project details</a>
-                  <a className="repo-link" href={project.github} target="_blank" rel="noreferrer" aria-label={`${project.shortTitle} on GitHub`}>GitHub</a>
-                </div>
-              </div>
-              <div className="project-context-preview">
-                <h4>Project context</h4>
-                <p>{project.previewContext}</p>
-              </div>
-            </article>
-          ))}
+    <figure className={`orbit-preview${screenshot ? ' orbit-preview-screenshot' : ''}`}>
+      <img src={screenshot?.src ?? `/projects/previews/${project.slug}.webp`}
+        alt={screenshot?.alt ?? illustration} decoding="async" />
+      <figcaption>{screenshot ? `${screenshot.caption} · Synthetic data` : 'Project illustration'}</figcaption>
+    </figure>
+  )
+}
+
+function moveGlassHighlight(event) {
+  if (event.pointerType !== 'mouse') return
+  const card = event.currentTarget
+  const { left, top, width, height } = card.getBoundingClientRect()
+  card.style.setProperty('--glass-pointer-x', `${(event.clientX - left) / width * 100}%`)
+  card.style.setProperty('--glass-pointer-y', `${(event.clientY - top) / height * 100}%`)
+}
+
+function ProjectCard({ project }) {
+  return (
+    <article className={`orbit-card project-${project.slug}`} onPointerMove={moveGlassHighlight}>
+      <span className="orbit-glass-flow" aria-hidden="true"><span className="orbit-glass-trails" /></span>
+      <ProjectPreview project={project} />
+      <div className="orbit-card-body">
+        <p className="orbit-category">{project.category}</p>
+        <h3><a className="orbit-project-link" href={`#/projects/${project.slug}`}>{project.shortTitle}</a></h3>
+        <p className="orbit-summary">{project.summary}</p>
+        <ul className="orbit-tech" aria-label="Technologies">
+          {project.tech.map(tech => <li key={tech}>{tech}</li>)}
+        </ul>
+        <div className="orbit-card-footer">
+          <span aria-hidden="true">View project <IconArrowUpRight size={16} /></span>
+          <a className="orbit-repo" href={project.github} target="_blank" rel="noreferrer"
+            aria-label={`${project.shortTitle} on GitHub`}>GitHub</a>
         </div>
       </div>
+    </article>
+  )
+}
+
+export default function Projects({ orbital = false }) {
+  const sectionRef = useRef(null)
+  useProjectOrbit(sectionRef, orbital)
+
+  return (
+    <section ref={sectionRef} id={orbital ? undefined : 'projects'} aria-labelledby="projects-heading"
+      className={`projects-section project-orbit${orbital ? ' is-orbital' : ''}`}>
+      <header className="orbit-heading">
+        <p>Projects</p>
+        <h2 id="projects-heading">From models to<br className="orbit-heading-break" /> working software.</h2>
+        <p>Applied AI and full-stack builds.</p>
+      </header>
+      <div className="orbit-field" tabIndex={orbital ? -1 : undefined}>
+        {orbital && <>
+          <canvas className="orbit-path" aria-hidden="true" />
+          <canvas className="orbit-star-band" aria-hidden="true" />
+        </>}
+        {detailedProjects.map(project => (
+          <div className="orbit-position" key={project.slug}><ProjectCard project={project} /></div>
+        ))}
+      </div>
+      {orbital && <div className="orbit-indicator">
+        <IconArrowDown size={16} aria-hidden="true" />
+        <div className="orbit-meter" aria-hidden="true" />
+        <span>Scroll to orbit</span>
+        <span className="orbit-counter" aria-hidden="true">1 / {detailedProjects.length}</span>
+      </div>}
     </section>
   )
 }

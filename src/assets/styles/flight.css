@@ -44,10 +44,11 @@
   overflow-y: auto;
   scrollbar-width: thin;
   visibility: hidden;
+  opacity: 0;
 }
 
 .flight-scene[data-flight-state='current'],
-.flight-scene[data-flight-state='leaving'] { visibility: visible; }
+.flight-scene[data-flight-state='leaving'] { visibility: visible; opacity: 1; }
 .flight-scene[data-flight-state='leaving'] { pointer-events: none; }
 
 .flight-scene > .section {

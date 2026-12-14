@@ -25,11 +25,12 @@ const subscribe = callback => {
 const getHash = () => window.location.hash
 
 const scenes = [
-  ...detailedProjects.map((project, index) => ({
+  {
     chapter: 'projects',
-    label: project.shortTitle,
-    content: <Projects project={project} first={index === 0} />,
-  })),
+    label: 'Projects',
+    stops: detailedProjects.length,
+    content: <Projects orbital />,
+  },
   { chapter: 'experience', label: 'Experience', content: <Experience id={null} /> },
   { chapter: 'about', label: 'About', content: <About id={null} /> },
   { chapter: 'skills', label: 'Skills', content: <Skills id={null} /> },

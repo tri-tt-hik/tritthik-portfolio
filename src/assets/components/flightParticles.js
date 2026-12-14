@@ -1,5 +1,5 @@
 const defaultDuration = 940
-const componentEdges = '.workflow, .workflow-node, .project-screenshot-cover, .experience-body, .focus-list article, .skill-group, .education-entry, .achievements-grid article, .contact-aside, .button'
+const componentEdges = '.workflow, .workflow-node, .project-screenshot-cover, .orbit-card, .experience-body, .focus-list article, .skill-group, .education-entry, .achievements-grid article, .contact-aside, .button'
 
 function ease(start, end, progress) {
   const value = Math.max(0, Math.min(1, (progress - start) / (end - start)))
@@ -27,12 +27,23 @@ function samplePanel(panel, context, bounds) {
   context.fillStyle = '#fff'
   context.strokeStyle = '#ffffffb0'
 
+  const starBand = panel.querySelector('.orbit-star-band')
+  if (starBand) {
+    const rect = starBand.getBoundingClientRect()
+    if (visible(rect) && getComputedStyle(starBand).visibility === 'visible') {
+      context.globalAlpha = .65
+      context.drawImage(starBand, rect.left - left, rect.top - top, rect.width, rect.height)
+      context.globalAlpha = 1
+    }
+  }
+
   while (text.nextNode()) {
     const node = text.currentNode
     const parent = node.parentElement
     if (!node.textContent.trim() || parent.closest('svg') || !visible(parent.getBoundingClientRect())) continue
 
     const style = getComputedStyle(parent)
+    if (style.visibility !== 'visible') continue
     context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
     context.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing
     for (const word of node.textContent.matchAll(/\S+/g)) {
@@ -47,7 +58,9 @@ function samplePanel(panel, context, bounds) {
 
   for (const element of panel.querySelectorAll(componentEdges)) {
     const rect = element.getBoundingClientRect()
-    if (visible(rect)) context.strokeRect(rect.left - left, rect.top - top, rect.width, rect.height)
+    if (visible(rect) && getComputedStyle(element).visibility === 'visible') {
+      context.strokeRect(rect.left - left, rect.top - top, rect.width, rect.height)
+    }
   }
   context.restore()
 

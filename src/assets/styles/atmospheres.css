@@ -109,7 +109,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .portfolio-flight :is(.projects-section, [data-flight-backdrop='projects'])::before {
+  .portfolio-flight .flight-backdrop[data-flight-backdrop='projects']::before {
     animation: project-nebula-float 14s ease-in-out infinite alternate;
   }
 }

@@ -1,10 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { IconArrowLeft, IconArrowRight } from '@tabler/icons-react'
 import { createParticleTransition } from './flightParticles'
 import '../styles/flight.css'
 import '../styles/atmospheres.css'
 
-const motionQuery = '(prefers-reduced-motion: no-preference)'
+const motionQuery = [
+  '(prefers-reduced-motion: no-preference) and (min-height: 681px)',
+  '(prefers-reduced-motion: no-preference) and (min-width: 761px) and (min-height: 561px)',
+].join(', ')
 const prefersMotion = () => window.matchMedia(motionQuery).matches
 const subscribeToMotion = callback => {
   const media = window.matchMedia(motionQuery)
@@ -19,6 +22,9 @@ function FlightStage({ flightRef, scenes, onActiveChange }) {
   const navigationRef = useRef(null)
   const [current, setCurrent] = useState(0)
   const chapters = [...new Set(scenes.map(scene => scene.chapter))]
+  const navigationStops = useMemo(() => scenes.flatMap(({ chapter, stops = 1 }, sceneIndex) => (
+    Array.from({ length: stops }, (_, stopIndex) => ({ chapter, sceneIndex, stopIndex, lastInScene: stopIndex === stops - 1 }))
+  )), [scenes])
 
   useLayoutEffect(() => {
     const flight = flightRef.current
@@ -26,11 +32,12 @@ function FlightStage({ flightRef, scenes, onActiveChange }) {
     const panels = Array.from(stage.querySelectorAll('.flight-scene'))
     const backdrops = new Map([...backdropsRef.current.children].map(layer => [layer.dataset.flightBackdrop, layer]))
     const particles = createParticleTransition(canvasRef.current)
-    const last = panels.length - 1
+    const last = navigationStops.length - 1
     const markers = [...flight.querySelectorAll('.flight-stop')]
     const readStops = () => markers.map(marker => marker.offsetTop)
     let stops = readStops()
     let index = 0
+    let activePanel = 0
     let requested = 0
     let activeChapter = null
     let pinned = false
@@ -45,24 +52,28 @@ function FlightStage({ flightRef, scenes, onActiveChange }) {
 
     function settlePanel() {
       panels.forEach((panel, panelIndex) => {
-        panel.dataset.flightState = panelIndex === index ? 'current' : 'hidden'
-        panel.inert = panelIndex !== index
+        panel.dataset.flightState = panelIndex === activePanel ? 'current' : 'hidden'
+        panel.inert = panelIndex !== activePanel
       })
       for (const [chapter, layer] of backdrops) {
-        layer.dataset.backdropState = chapter === scenes[index].chapter ? 'current' : 'hidden'
+        layer.dataset.backdropState = chapter === scenes[activePanel].chapter ? 'current' : 'hidden'
       }
       transitioning = false
     }
 
     function show(next, animated) {
       if (next === index) return
-      const previousPanel = panels[index]
-      const nextPanel = panels[next]
-      const previousBackdrop = backdrops.get(scenes[index].chapter)
-      const nextBackdrop = backdrops.get(scenes[next].chapter)
-      const backdropChanges = previousBackdrop !== nextBackdrop
       index = next
       setCurrent(next)
+      const nextPanelIndex = navigationStops[next].sceneIndex
+      if (nextPanelIndex === activePanel) return
+
+      const previousPanel = panels[activePanel]
+      const nextPanel = panels[nextPanelIndex]
+      const previousBackdrop = backdrops.get(scenes[activePanel].chapter)
+      const nextBackdrop = backdrops.get(scenes[nextPanelIndex].chapter)
+      const backdropChanges = previousBackdrop !== nextBackdrop
+      activePanel = nextPanelIndex
 
       if (previousPanel.contains(document.activeElement)) stage.focus({ preventScroll: true })
       previousPanel.inert = true
@@ -97,7 +108,7 @@ function FlightStage({ flightRef, scenes, onActiveChange }) {
       const inStage = top <= 1
       const upcoming = stops.findIndex((stop, position) => position < last && -top < (stop + stops[position + 1]) / 2)
       requested = upcoming === -1 ? last : upcoming
-      const chapter = inStage ? `#${scenes[requested].chapter}` : null
+      const chapter = inStage ? `#${navigationStops[requested].chapter}` : null
 
       if (chapter !== activeChapter) {
         activeChapter = chapter
@@ -146,16 +157,17 @@ function FlightStage({ flightRef, scenes, onActiveChange }) {
       window.removeEventListener('keydown', navigateWithArrows)
       onActiveChange(null)
     }
-  }, [flightRef, scenes, onActiveChange])
+  }, [flightRef, scenes, navigationStops, onActiveChange])
 
-  const projectCount = scenes.filter(scene => scene.chapter === 'projects').length
+  const projectCount = navigationStops.filter(stop => stop.chapter === 'projects').length
   const positionOf = index => index + Math.min(index, projectCount) * 1.6
 
   return (
-    <div className="portfolio-flight is-pinned" ref={flightRef} style={{ '--flight-length': positionOf(scenes.length - 1) }}>
-      {scenes.map(({ chapter, label }, index) => (
-        <div className="flight-stop" key={label} style={{ '--flight-position': positionOf(index) }}>
-          {scenes[index - 1]?.chapter !== chapter && <div className="flight-anchor" id={chapter} />}
+    <div className="portfolio-flight is-pinned" ref={flightRef} style={{ '--flight-length': positionOf(navigationStops.length - 1) }}>
+      {navigationStops.map(({ chapter, stopIndex, lastInScene }, index) => (
+        <div className="flight-stop" key={`${chapter}-${stopIndex}`} style={{ '--flight-position': positionOf(index) }}
+          data-project-orbit-end={chapter === 'projects' && lastInScene ? '' : undefined}>
+          {stopIndex === 0 && <div className="flight-anchor" id={chapter} />}
         </div>
       ))}
       <div className="flight-stage" ref={stageRef} tabIndex={-1}>
@@ -174,7 +186,7 @@ function FlightStage({ flightRef, scenes, onActiveChange }) {
         <canvas className="flight-particles" ref={canvasRef} aria-hidden="true" />
         <nav className="flight-controls" aria-label="Portfolio scenes">
           <button type="button" aria-keyshortcuts="ArrowLeft" aria-disabled={current === 0} onClick={() => navigationRef.current(current - 1)}><IconArrowLeft size={16} aria-hidden="true" /> Previous</button>
-          <button type="button" aria-keyshortcuts="ArrowRight" aria-disabled={current === scenes.length - 1} onClick={() => navigationRef.current(current + 1)}>Next <IconArrowRight size={16} aria-hidden="true" /></button>
+          <button type="button" aria-keyshortcuts="ArrowRight" aria-disabled={current === navigationStops.length - 1} onClick={() => navigationRef.current(current + 1)}>Next <IconArrowRight size={16} aria-hidden="true" /></button>
         </nav>
       </div>
     </div>
