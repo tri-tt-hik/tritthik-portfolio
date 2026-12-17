@@ -1,16 +1,21 @@
+import { useEffect, useRef } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { detailedProjects } from '../data/projectDetails'
 import ProjectWorkflow from './ProjectWorkflow'
 
-export default function ProjectDetail({ project }) {
+export default function ProjectDetail({ project, introComplete }) {
   const reducedMotion = useReducedMotion()
+  const heading = useRef(null)
+  useEffect(() => {
+    if (introComplete) heading.current?.focus({ preventScroll: true })
+  }, [introComplete])
   const next = detailedProjects[(detailedProjects.indexOf(project) + 1) % detailedProjects.length]
   return (
     <motion.article className={`project-detail project-${project.slug}`} initial={reducedMotion ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .55, ease: [.22, 1, .36, 1] }}>
       <header className="section-inner project-detail-header">
         <a className="text-link back-link" href="#projects">Back to all projects</a>
         <p className="project-category">{project.category}</p>
-        <h1 id="project-heading" tabIndex={-1}>{project.title}</h1>
+        <h1 id="project-heading" ref={heading} tabIndex={-1}>{project.title}</h1>
         <p className="detail-deck">{project.desc}</p>
         <div className="detail-meta"><span>{project.context}</span><span>{project.role}</span></div>
         <ProjectWorkflow project={project} />

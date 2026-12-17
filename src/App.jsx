@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import './assets/styles/global.css'
 import './assets/styles/presentation.css'
 import Navbar from './assets/components/Navbar'
@@ -9,7 +9,6 @@ import Certifications from './assets/components/Certifications'
 import Experience from './assets/components/Experience'
 import Skills from './assets/components/Skills'
 import Projects from './assets/components/Projects'
-import ProjectDetail from './assets/components/ProjectDetail'
 import Achievements from './assets/components/Achievements'
 import Contact from './assets/components/Contact'
 import Footer from './assets/components/Footer'
@@ -17,6 +16,8 @@ import { detailedProjects } from './assets/data/projectDetails'
 import CosmicBackground from './assets/components/CosmicBackground'
 import PortfolioFlight from './assets/components/PortfolioFlight'
 import OpeningSequence from './assets/components/OpeningSequence'
+
+const ProjectDetail = lazy(() => import('./assets/components/ProjectDetail'))
 
 const subscribe = callback => {
   window.addEventListener('hashchange', callback)
@@ -56,7 +57,7 @@ function App() {
     const frame = requestAnimationFrame(() => {
       if (isDetail) {
         window.scrollTo({ top: 0, behavior: 'instant' })
-        document.getElementById('project-heading')?.focus({ preventScroll: true })
+        if (!project) document.getElementById('project-heading')?.focus({ preventScroll: true })
       } else if (/^#[a-z-]+$/.test(hash)) {
         const target = document.getElementById(hash.slice(1))
         target?.scrollIntoView({ behavior: target.classList.contains('flight-anchor') ? 'instant' : 'auto' })
@@ -67,7 +68,7 @@ function App() {
 
   return (
     <OpeningSequence complete={introComplete} onComplete={setIntroComplete}>
-      <CosmicBackground flightRef={isDetail ? null : flightRef} showAurora={Boolean(project)} />
+      <CosmicBackground flightRef={isDetail ? null : flightRef} showAurora={Boolean(project)} orbitActive={activeFlight === '#projects'} />
       <a className="skip-link" href="#main-content" onClick={event => {
         event.preventDefault()
         const main = document.getElementById('main-content')
@@ -77,7 +78,9 @@ function App() {
       <Navbar isDetail={isDetail} activeFlight={activeFlight} />
       <main id="main-content" tabIndex={-1}>
         {isDetail ? (
-          project ? <ProjectDetail key={project.slug} project={project} /> : (
+          project ? <Suspense fallback={null}>
+            <ProjectDetail key={project.slug} project={project} introComplete={introComplete} />
+          </Suspense> : (
             <section className="section section-inner missing-project">
               <h1 id="project-heading" tabIndex={-1}>Project not found</h1>
               <p>Choose one of my projects to see its full details.</p>

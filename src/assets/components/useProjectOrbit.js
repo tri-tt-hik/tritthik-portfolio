@@ -77,15 +77,55 @@ export function useProjectOrbit(sectionRef, enabled) {
     const band = section.querySelector('.orbit-star-band')
     const path = section.querySelector('.orbit-path')
     const counter = section.querySelector('.orbit-counter')
-    const cards = [...field.querySelectorAll('.orbit-position')].map(element => ({
-      element,
-      links: [...element.querySelectorAll('a')],
-    }))
+    const cards = [...field.querySelectorAll('.orbit-position')].map(element => {
+      const links = [...element.querySelectorAll('a')]
+      links.forEach(link => { link.tabIndex = -1 })
+      return {
+        element,
+        links,
+        face: element.querySelector('.orbit-card'),
+        lens: element.querySelector('.orbit-card-lens'),
+        opacity: 1,
+        visible: false,
+        interactive: null,
+      }
+    })
     const last = cards.length - 1
     const progress = { value: 0 }
     let activeIndex = -1
     let view
     let paintBand
+    let scrollingEnd = 0
+    let scrolling = false
+
+    function setScrolling(moving) {
+      if (moving === scrolling) return
+      scrolling = moving
+      section.toggleAttribute('data-orbit-scrolling', moving)
+      cards.forEach(card => {
+        if (moving) {
+          card.element.style.opacity = card.opacity
+          card.face.style.removeProperty('opacity')
+        } else {
+          card.face.style.opacity = card.opacity
+          card.element.style.removeProperty('opacity')
+        }
+      })
+    }
+
+    function clearScrolling() {
+      window.clearTimeout(scrollingEnd)
+      const current = cards[activeIndex]
+      if (current) current.lens.style.opacity = current.opacity
+      setScrolling(false)
+    }
+
+    function markScrolling() {
+      setScrolling(true)
+      window.clearTimeout(scrollingEnd)
+      // Refreshes can update progress without starting a scrub tween.
+      scrollingEnd = window.setTimeout(clearScrolling, 420)
+    }
 
     function render() {
       const journey = progress.value * last
@@ -93,36 +133,51 @@ export function useProjectOrbit(sectionRef, enabled) {
       const nextIndex = Math.round(journey)
       if (nextIndex !== activeIndex) {
         counter.textContent = `${nextIndex + 1} / ${cards.length}`
-        cards[activeIndex]?.element.removeAttribute('data-prominent')
-        cards[nextIndex].element.dataset.prominent = ''
+        const previous = cards[activeIndex]
+        const next = cards[nextIndex]
+        previous?.element.removeAttribute('data-prominent')
+        previous?.links.forEach(link => { link.tabIndex = -1 })
+        next.element.dataset.prominent = ''
+        next.links.forEach(link => { link.tabIndex = 0 })
         activeIndex = nextIndex
       }
 
-      cards.forEach(({ element, links }, index) => {
+      cards.forEach((card, index) => {
+        const { element } = card
         const offset = index - journey
         const distance = Math.abs(offset)
+        const alpha = clamp(1 - distance * (view.compact ? .82 : .62), 0, 1)
+        const visible = alpha > .045
+        if (card.visible !== visible) {
+          if (!visible && element.contains(document.activeElement)) field.focus({ preventScroll: true })
+          card.visible = visible
+          element.toggleAttribute('data-in-orbit', visible)
+          element.inert = !visible
+        }
+        if (!visible) return
+
+        const interactive = nextIndex === index || alpha > .19
+        if (card.interactive !== interactive) {
+          card.interactive = interactive
+          element.style.pointerEvents = interactive ? '' : 'none'
+        }
         const phase = index * radiansPerProject + rotation
         const point = projectPoint(offset, view, phase + view.angle)
         const prominence = Math.max(0, 1 - distance)
-        const alpha = clamp(1 - distance * (view.compact ? .82 : .62), 0, 1)
-        const facing = nextIndex === index
         const scale = (.88 + prominence * .12) * point.lens / view.frontLens
         const angle = (view.compact ? 13 : 33) * Math.sin(phase)
         const bank = -(view.compact ? 4 : 9) * Math.sin(phase)
-        const visible = alpha > .045
 
         element.style.transform = `translate3d(${point.x}px, ${point.y}px, 0) translate(-50%, -50%) perspective(920px) rotateY(${angle}deg) rotateZ(${bank}deg) scale(${scale})`
-        element.style.opacity = alpha
+        card.opacity = alpha
+        // The lens must sit outside the card's opacity group to sample the sky.
+        if (scrolling) {
+          element.style.opacity = alpha
+        } else {
+          card.face.style.opacity = alpha
+          if (index === nextIndex) card.lens.style.opacity = alpha
+        }
         element.style.zIndex = Math.round(100 + point.depth * 45 + prominence * 52)
-        element.toggleAttribute('data-in-orbit', visible)
-        element.style.pointerEvents = facing || alpha > .19 ? '' : 'none'
-        element.style.setProperty('--orbit-reflection', `${50 - Math.sin(phase + .42) * 35}%`)
-        element.style.setProperty('--orbit-glass-angle', `${phase * 180 / Math.PI - 32}deg`)
-
-        // Keep the foreground links in the tab order and the visible orbiting cards clickable.
-        if (!visible && element.contains(document.activeElement)) field.focus({ preventScroll: true })
-        element.inert = !visible
-        links.forEach(link => { link.tabIndex = facing ? 0 : -1 })
       })
 
       paintBand?.(rotation)
@@ -153,10 +208,6 @@ export function useProjectOrbit(sectionRef, enabled) {
     measure()
     const resize = new ResizeObserver(measure)
     resize.observe(field)
-    const visibility = new IntersectionObserver(([entry]) => {
-      section.toggleAttribute('data-orbit-in-view', entry.intersectionRatio >= .22)
-    }, { threshold: .22 })
-    visibility.observe(section)
 
     // The existing flight stage supplies sticky positioning and the native scroll range.
     // Its final project stop is also the final key position of the continuous orbit.
@@ -169,12 +220,14 @@ export function useProjectOrbit(sectionRef, enabled) {
         start: 'top top',
         end: () => `+=${Math.max(1, end.offsetTop)}`,
         scrub: .36,
+        onUpdate: markScrolling,
+        onScrubComplete: clearScrolling,
       },
     })
 
     return () => {
       resize.disconnect()
-      visibility.disconnect()
+      clearScrolling()
     }
   }, { scope: sectionRef, dependencies: [enabled], revertOnUpdate: true })
 }

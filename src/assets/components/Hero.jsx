@@ -2,7 +2,7 @@ import { useReducedMotion } from 'motion/react'
 import { personalInfo } from '../data/portfolioData'
 import FluidCodeReveal from './FluidCodeReveal/FluidCodeReveal'
 import { Particles } from './magicui/Particles'
-import codeImage from '../images/hover_bg.jpg'
+import codeImage from '../images/hover_bg.webp'
 
 export default function Hero() {
   const reducedMotion = useReducedMotion()
@@ -28,7 +28,14 @@ export default function Hero() {
           </div>
         </div>
         <aside className="hero-aside" aria-label="A little about me">
-          <figure className="portrait"><img src="/tritthik.jpg" alt="Tritthik Thilagar" width="1420" height="1906" fetchPriority="high" /><figcaption>Chennai, Tamil Nadu</figcaption></figure>
+          <figure className="portrait">
+            <picture>
+              <source type="image/webp" srcSet="/tritthik-400.webp 400w, /tritthik-800.webp 800w"
+                sizes="(max-width: 640px) 80px, (max-width: 900px) 170px, (max-width: 1100px) 210px, 230px" />
+              <img src="/tritthik.jpg" alt="Tritthik Thilagar" width="1420" height="1906" decoding="async" fetchPriority="high" />
+            </picture>
+            <figcaption>Chennai, Tamil Nadu</figcaption>
+          </figure>
           <p>Studying computer science.<br />Building things that people can use.</p>
         </aside>
       </div>

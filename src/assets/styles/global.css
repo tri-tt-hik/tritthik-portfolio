@@ -369,6 +369,7 @@ main:focus { outline: none; }
 .cosmic-background::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 35%, var(--paper) 115%); }
 @keyframes nebula-drift { from { transform: translate3d(-2%, 1%, 0) scale(1); } to { transform: translate3d(3%, -3%, 0) scale(1.06); } }
 @keyframes distant-starlight { from { opacity: .28; } to { opacity: .65; } }
+.cosmic-background.is-covered :is(.cosmic-nebula, .cosmic-dust, .cosmic-stars) { animation-play-state: paused; }
 .projects-section { background: linear-gradient(145deg, var(--section-wash), transparent 80%); border-color: var(--line); }
 .about-section { background: linear-gradient(125deg, var(--section-wash), transparent 85%); }
 .experience-section, .skills-section, .education-section, .achievements-section { background: transparent; }

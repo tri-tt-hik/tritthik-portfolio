@@ -34,8 +34,8 @@ function FlightStage({ flightRef, scenes, onActiveChange }) {
     const particles = createParticleTransition(canvasRef.current)
     const last = navigationStops.length - 1
     const markers = [...flight.querySelectorAll('.flight-stop')]
-    const readStops = () => markers.map(marker => marker.offsetTop)
-    let stops = readStops()
+    let stops = []
+    let start = 0
     let index = 0
     let activePanel = 0
     let requested = 0
@@ -46,7 +46,6 @@ function FlightStage({ flightRef, scenes, onActiveChange }) {
 
     function goTo(next) {
       if (next < 0 || next > last) return
-      const start = window.scrollY + flight.getBoundingClientRect().top
       window.scrollTo({ top: start + stops[next], behavior: 'instant' })
     }
 
@@ -104,9 +103,10 @@ function FlightStage({ flightRef, scenes, onActiveChange }) {
     }
 
     function syncScroll() {
-      const { top } = flight.getBoundingClientRect()
-      const inStage = top <= 1
-      const upcoming = stops.findIndex((stop, position) => position < last && -top < (stop + stops[position + 1]) / 2)
+      frame = 0
+      const distance = window.scrollY - start
+      const inStage = distance >= -1
+      const upcoming = stops.findIndex((stop, position) => position < last && distance < (stop + stops[position + 1]) / 2)
       requested = upcoming === -1 ? last : upcoming
       const chapter = inStage ? `#${navigationStops[requested].chapter}` : null
 
@@ -125,12 +125,16 @@ function FlightStage({ flightRef, scenes, onActiveChange }) {
     }
 
     function queueSync() {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(syncScroll)
+      if (!frame) frame = requestAnimationFrame(syncScroll)
+    }
+
+    function measure() {
+      start = window.scrollY + flight.getBoundingClientRect().top
+      stops = markers.map(marker => marker.offsetTop)
     }
 
     function resize() {
-      stops = readStops()
+      measure()
       queueSync()
     }
 
@@ -144,13 +148,18 @@ function FlightStage({ flightRef, scenes, onActiveChange }) {
     }
 
     navigationRef.current = goTo
+    measure()
     settlePanel()
     syncScroll()
+    const layout = new ResizeObserver(resize)
+    layout.observe(flight)
+    if (flight.previousElementSibling) layout.observe(flight.previousElementSibling)
     window.addEventListener('scroll', queueSync, { passive: true })
     window.addEventListener('resize', resize)
     window.addEventListener('keydown', navigateWithArrows)
     return () => {
       cancelAnimationFrame(frame)
+      layout.disconnect()
       particles?.cancel()
       window.removeEventListener('scroll', queueSync)
       window.removeEventListener('resize', resize)
@@ -200,6 +209,7 @@ export default function PortfolioFlight({ flightRef, scenes, onActiveChange, chi
     if (!motion) return
     const flight = flightRef.current
     const backdrops = flight.querySelector('.flight-backdrops')
+    const orbit = flight.querySelector('.flight-scene-projects')
     let frame = 0
 
     function clearLight() {
@@ -211,6 +221,7 @@ export default function PortfolioFlight({ flightRef, scenes, onActiveChange, chi
 
     function steerLight(event) {
       if (event.pointerType === 'touch') return
+      if (orbit?.dataset.flightState === 'current' && !orbit.inert) return
 
       cancelAnimationFrame(frame)
       const { clientX, clientY } = event

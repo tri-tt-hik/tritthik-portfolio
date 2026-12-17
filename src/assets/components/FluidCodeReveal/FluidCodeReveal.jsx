@@ -34,7 +34,12 @@ export default function FluidCodeReveal({ imageUrl }) {
 
     const update = () => {
       opacity(tracker.opacity)
-      if (tracker.opacity < .005 && !hovering) return
+      if (tracker.opacity < .005 && !hovering) {
+        opacity(0)
+        gsap.ticker.remove(update)
+        running = false
+        return
+      }
       const dx = tracker.x - previousX, dy = tracker.y - previousY
       previousX = tracker.x
       previousY = tracker.y
@@ -68,17 +73,18 @@ export default function FluidCodeReveal({ imageUrl }) {
     }
 
     const sync = () => {
-      const shouldRun = visible && !document.hidden && !reducedMotion
+      const canRun = visible && !document.hidden && !reducedMotion
+      const shouldRun = canRun && (hovering || tracker.opacity >= .005)
       if (shouldRun && !running) { gsap.ticker.add(update); running = true }
       else if (!shouldRun && running) { gsap.ticker.remove(update); running = false }
-      if (!shouldRun) {
+      if (!canRun) {
         hovering = false
         tracker.opacity = 0
         opacity(0)
       }
     }
     const move = event => {
-      if (reducedMotion) return
+      if (reducedMotion || document.hidden) return
       const bounds = container.getBoundingClientRect()
       const x = event.clientX - bounds.left, y = event.clientY - bounds.top
       if (tracker.opacity < .01) {
@@ -90,6 +96,7 @@ export default function FluidCodeReveal({ imageUrl }) {
       xTo(x)
       yTo(y)
       opacityTo(.92)
+      sync()
     }
     const leave = () => { hovering = false; opacityTo(0) }
     const down = event => { clearTimeout(touchTimer); move(event) }

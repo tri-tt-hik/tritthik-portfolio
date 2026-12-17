@@ -1,9 +1,9 @@
 import aurora from '../aurora.svg'
 import GalacticBand from './GalacticBand'
 
-export default function CosmicBackground({ flightRef, showAurora }) {
+export default function CosmicBackground({ flightRef, showAurora, orbitActive }) {
   return (
-    <div className="cosmic-background" aria-hidden="true">
+    <div className={`cosmic-background${orbitActive ? ' is-covered' : ''}`} aria-hidden="true">
       <div className="cosmic-nebula" />
       <div className="cosmic-dust" />
       {showAurora && (
@@ -13,7 +13,7 @@ export default function CosmicBackground({ flightRef, showAurora }) {
         </div>
       )}
       <div className="cosmic-stars" />
-      {flightRef && <GalacticBand flightRef={flightRef} />}
+      {flightRef && !orbitActive && <GalacticBand flightRef={flightRef} />}
     </div>
   )
 }

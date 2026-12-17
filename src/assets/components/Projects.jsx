@@ -1,8 +1,9 @@
-import { useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { IconArrowDown, IconArrowUpRight } from '@tabler/icons-react'
 import { detailedProjects } from '../data/projectDetails'
 import ProjectWorkflow from './ProjectWorkflow'
 import { useProjectOrbit } from './useProjectOrbit'
+import glassDisplacement from '../images/project-glass-displacement.png?inline'
 import './Projects.css'
 
 const illustratedPreviews = {
@@ -26,18 +27,32 @@ function ProjectPreview({ project }) {
   )
 }
 
-function moveGlassHighlight(event) {
-  if (event.pointerType !== 'mouse') return
-  const card = event.currentTarget
-  const { left, top, width, height } = card.getBoundingClientRect()
-  card.style.setProperty('--glass-pointer-x', `${(event.clientX - left) / width * 100}%`)
-  card.style.setProperty('--glass-pointer-y', `${(event.clientY - top) / height * 100}%`)
-}
-
 function ProjectCard({ project }) {
+  const reflection = useRef(null)
+  const reflectionFrame = useRef(0)
+  const hoverMotion = useRef(null)
+
+  useEffect(() => {
+    hoverMotion.current = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)')
+    return () => cancelAnimationFrame(reflectionFrame.current)
+  }, [])
+
+  function moveReflection({ pointerType, currentTarget, clientX, clientY }) {
+    if (pointerType !== 'mouse' || !hoverMotion.current?.matches) return
+    cancelAnimationFrame(reflectionFrame.current)
+    reflectionFrame.current = requestAnimationFrame(() => {
+      if (!reflection.current || currentTarget.closest('[data-orbit-scrolling]')) return
+      const bounds = currentTarget.getBoundingClientRect()
+      const x = (clientX - bounds.left - bounds.width / 2) * .32
+      const y = (clientY - bounds.top - bounds.height / 2) * .19
+      reflection.current.style.transform = `translate3d(${x}px, ${y}px, 0)`
+    })
+  }
+
   return (
-    <article className={`orbit-card project-${project.slug}`} onPointerMove={moveGlassHighlight}>
-      <span className="orbit-glass-flow" aria-hidden="true"><span className="orbit-glass-trails" /></span>
+    <article className={`orbit-card project-${project.slug}`} onPointerMove={moveReflection}
+      onPointerLeave={() => cancelAnimationFrame(reflectionFrame.current)}>
+      <span className="orbit-card-reflection" aria-hidden="true"><span ref={reflection} /></span>
       <ProjectPreview project={project} />
       <div className="orbit-card-body">
         <p className="orbit-category">{project.category}</p>
@@ -47,7 +62,7 @@ function ProjectCard({ project }) {
           {project.tech.map(tech => <li key={tech}>{tech}</li>)}
         </ul>
         <div className="orbit-card-footer">
-          <span aria-hidden="true">View project <IconArrowUpRight size={16} /></span>
+          <span className="orbit-card-action" aria-hidden="true">View project <IconArrowUpRight size={15} /></span>
           <a className="orbit-repo" href={project.github} target="_blank" rel="noreferrer"
             aria-label={`${project.shortTitle} on GitHub`}>GitHub</a>
         </div>
@@ -58,11 +73,22 @@ function ProjectCard({ project }) {
 
 export default function Projects({ orbital = false }) {
   const sectionRef = useRef(null)
+  const refractionId = `project-glass-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   useProjectOrbit(sectionRef, orbital)
 
   return (
     <section ref={sectionRef} id={orbital ? undefined : 'projects'} aria-labelledby="projects-heading"
+      style={orbital ? { '--orbit-lens-distortion': `url("#${refractionId}")` } : undefined}
       className={`projects-section project-orbit${orbital ? ' is-orbital' : ''}`}>
+      {orbital && <svg className="orbit-lens-filter" aria-hidden="true" width="0" height="0">
+        <defs>
+          <filter id={refractionId} x="0" y="0" width="1" height="1"
+            filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
+            <feImage href={glassDisplacement} x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="bevel" />
+            <feDisplacementMap in="SourceGraphic" in2="bevel" scale=".067" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </defs>
+      </svg>}
       <header className="orbit-heading">
         <p>Projects</p>
         <h2 id="projects-heading">From models to<br className="orbit-heading-break" /> working software.</h2>
@@ -74,7 +100,10 @@ export default function Projects({ orbital = false }) {
           <canvas className="orbit-star-band" aria-hidden="true" />
         </>}
         {detailedProjects.map(project => (
-          <div className="orbit-position" key={project.slug}><ProjectCard project={project} /></div>
+          <div className="orbit-position" key={project.slug}>
+            <span className="orbit-card-lens" aria-hidden="true" />
+            <ProjectCard project={project} />
+          </div>
         ))}
       </div>
       {orbital && <div className="orbit-indicator">

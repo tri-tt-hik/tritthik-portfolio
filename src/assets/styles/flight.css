@@ -50,6 +50,7 @@
 .flight-scene[data-flight-state='current'],
 .flight-scene[data-flight-state='leaving'] { visibility: visible; opacity: 1; }
 .flight-scene[data-flight-state='leaving'] { pointer-events: none; }
+.flight-particles:not([data-playing]) { visibility: hidden; }
 
 .flight-scene > .section {
   min-height: 100%;

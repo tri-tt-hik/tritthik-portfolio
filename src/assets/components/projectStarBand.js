@@ -36,6 +36,11 @@ function makeStars() {
 }
 
 const stars = makeStars()
+const bandSamplers = new WeakMap()
+
+export function sampleStarBand(canvas) {
+  return bandSamplers.get(canvas)?.() ?? []
+}
 
 function glowSprite(rgb) {
   const size = 96
@@ -57,22 +62,62 @@ export function createStarBand(canvas, view, width, height) {
   const context = canvas.getContext('2d')
   if (!context) return null
   const density = Math.min(window.devicePixelRatio || 1, 1.5)
-  canvas.width = Math.round(width * density)
-  canvas.height = Math.round(height * density)
-  context.scale(density, density)
-
   const radius = Math.min(width * (view.compact ? .3 : .144), 204, height * .34)
+  // Allow for the widest projected star, the axis tilt, and its halo.
+  const extent = Math.ceil(radius * 2 + 20)
+  const left = Math.max(0, Math.floor(view.x - extent))
+  const right = Math.min(width, Math.ceil(view.x + extent))
+  const bandWidth = right - left
+  canvas.style.left = `${left}px`
+  canvas.style.width = `${bandWidth}px`
+  canvas.width = Math.round(bandWidth * density)
+  canvas.height = Math.round(height * density)
+  context.setTransform(density, 0, 0, density, -left * density, 0)
+
   const count = view.compact ? 2850 : stars.length
   const glow = strands.map(({ tint }) => glowSprite(tint))
   let lastRotation = Infinity
 
   const envelope = along => Math.sin(Math.PI * along) ** .48
   const axis = along => view.x + (along - .5) * radius * -.48
+  const groups = starColors.map(() => [])
+  const transitionStars = []
+  for (let index = 0; index < count; index += 1) {
+    const star = stars[index]
+    const fade = envelope(star.along)
+    const point = {
+      x: axis(star.along),
+      y: star.along * height + star.heightNoise * fade,
+      depthHeight: fade * 14,
+      reach: radius * star.radius * (.45 + .55 * fade),
+      sine: Math.sin(star.phase),
+      cosine: Math.cos(star.phase),
+      alpha: fade * ((star.core ? .42 : .19) + star.brightness * .55),
+      size: star.size,
+      halo: star.core && index % 43 === 0 && star.brightness > .58 ? glow[star.strandIndex] : null,
+    }
+    groups[star.color].push(point)
+    if (index % 13 === 0) transitionStars.push(point)
+  }
+
+  bandSamplers.set(canvas, () => {
+    if (!Number.isFinite(lastRotation)) return []
+    const sine = Math.sin(lastRotation)
+    const cosine = Math.cos(lastRotation)
+    return transitionStars.map(star => {
+      const depth = star.cosine * cosine - star.sine * sine
+      const horizontal = star.sine * cosine + star.cosine * sine
+      return {
+        x: star.x - left + horizontal * star.reach / (1 - depth * .16),
+        y: star.y + star.depthHeight * depth,
+      }
+    })
+  })
 
   return rotation => {
     if (Math.abs(rotation - lastRotation) < .001) return
     lastRotation = rotation
-    context.clearRect(0, 0, width, height)
+    context.clearRect(left, 0, bandWidth, height)
     context.globalCompositeOperation = 'lighter'
 
     for (let index = 0; index < 64; index += 1) {
@@ -94,26 +139,26 @@ export function createStarBand(canvas, view, width, height) {
       }
     }
 
-    for (let index = 0; index < count; index += 1) {
-      const star = stars[index]
-      const phase = star.phase + rotation
-      const depth = Math.cos(phase)
-      const fade = envelope(star.along)
-      const perspective = 1 / (1 - depth * .16)
-      const reach = radius * star.radius * (.45 + .55 * fade)
-      const x = axis(star.along) + Math.sin(phase) * reach * perspective
-      const y = star.along * height + (star.heightNoise + depth * 14) * fade
-      const size = star.size * perspective
-      context.fillStyle = starColors[star.color]
-      context.globalAlpha = fade * ((star.core ? .42 : .19) + star.brightness * .55) * (.78 + depth * .22)
-      context.fillRect(x, y, size, size)
+    const sine = Math.sin(rotation)
+    const cosine = Math.cos(rotation)
+    for (let group = 0; group < groups.length; group += 1) {
+      context.fillStyle = starColors[group]
+      for (const star of groups[group]) {
+        const depth = star.cosine * cosine - star.sine * sine
+        const horizontal = star.sine * cosine + star.cosine * sine
+        const perspective = 1 / (1 - depth * .16)
+        const x = star.x + horizontal * star.reach * perspective
+        const y = star.y + star.depthHeight * depth
+        const size = star.size * perspective
+        context.globalAlpha = star.alpha * (.78 + depth * .22)
+        context.fillRect(x, y, size, size)
 
-      if (star.core && index % 43 === 0 && star.brightness > .58) {
-        const halo = glow[star.strandIndex]
-        if (halo) context.drawImage(halo, x - 17, y - 17, 34, 34)
-        context.globalAlpha *= .45
-        context.fillRect(x - 3, y + .2, 7, .65)
-        context.fillRect(x + .2, y - 3, .65, 7)
+        if (star.halo) {
+          context.drawImage(star.halo, x - 17, y - 17, 34, 34)
+          context.globalAlpha *= .45
+          context.fillRect(x - 3, y + .2, 7, .65)
+          context.fillRect(x + .2, y - 3, .65, 7)
+        }
       }
     }
 

@@ -50,33 +50,37 @@ export function Particles({
     const paint = (time = 0, delta = 0) => {
       context.clearRect(0, 0, width, height)
       const animated = !pausedRef.current && !reducedMotion
+      const parallax = Math.min(12, 700 / Math.max(staticity, 1))
+      const smoothing = 1 - Math.exp(-delta / Math.max(ease * .3, 1))
+      const radiusSquared = interactionRadius * interactionRadius
+      context.fillStyle = `rgb(${channels})`
       for (const star of stars) {
         if (animated) {
           star.x = (star.x + (vx + star.speed) * delta + width) % width
           star.y = (star.y + vy * star.depth * delta + height) % height
-          const parallax = Math.min(12, 700 / Math.max(staticity, 1)) * star.depth
-          let targetX = pointer.inside ? (pointer.x / width - .5) * parallax : 0
-          let targetY = pointer.inside ? (pointer.y / height - .5) * parallax : 0
+          let targetX = pointer.inside ? (pointer.x / width - .5) * parallax * star.depth : 0
+          let targetY = pointer.inside ? (pointer.y / height - .5) * parallax * star.depth : 0
           if (pointer.inside) {
             const dx = star.x - pointer.x, dy = star.y - pointer.y
-            const distance = Math.hypot(dx, dy)
-            if (distance > 0 && distance < interactionRadius) {
+            const distanceSquared = dx * dx + dy * dy
+            if (distanceSquared > 0 && distanceSquared < radiusSquared) {
+              const distance = Math.sqrt(distanceSquared)
               const distanceFalloff = 1 - distance / interactionRadius
               const force = distanceFalloff * distanceFalloff * (3 - 2 * distanceFalloff) * repulsion * star.depth
               targetX += dx / distance * force
               targetY += dy / distance * force
             }
           }
-          const smoothing = 1 - Math.exp(-delta / Math.max(ease * .3, 1))
           star.offsetX += (targetX - star.offsetX) * smoothing
           star.offsetY += (targetY - star.offsetY) * smoothing
         }
         const shimmer = .8 + Math.sin(time * .0005 * star.depth + star.phase) * .2
         context.beginPath()
         context.arc(star.x + star.offsetX, star.y + star.offsetY, star.radius, 0, Math.PI * 2)
-        context.fillStyle = `rgba(${channels}, ${star.alpha * shimmer})`
+        context.globalAlpha = star.alpha * shimmer
         context.fill()
       }
+      context.globalAlpha = 1
     }
 
     const tick = (time: number) => {
